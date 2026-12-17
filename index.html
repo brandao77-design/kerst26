@@ -190,6 +190,12 @@
     transform: scaleX(0); opacity: 0;
   }
   .intro.speel .straal { animation: lijn 1.8s cubic-bezier(.6,0,.2,1) 5.6s forwards; }
+  .intro .ondertitel {
+    margin: 20px 0 0; white-space: nowrap; text-transform: uppercase;
+    font: 500 clamp(.6rem, 2.7vw, .74rem) var(--sans); letter-spacing: .26em; text-indent: .26em;
+    color: rgba(242,231,211,.62); opacity: 0;
+  }
+  .intro.speel .ondertitel { animation: fade 1.6s ease 6.6s forwards; }
   @keyframes lijn { 0% { transform: scaleX(0); opacity: 0; } 35% { opacity: 1; } 100% { transform: scaleX(1); opacity: .85; } }
   @keyframes fade { to { opacity: 1; } }
   .intro .overslaan {
@@ -445,6 +451,7 @@
     <p class="regel r2">Two incredible stories.</p>
     <p class="regel r3">Forever your biggest fans.</p>
     <div class="straal"></div>
+    <p class="ondertitel">A Christmas Special by Papa &amp; Mama</p>
   </div>
   <p class="overslaan">TIK OM DOOR TE GAAN</p>
 </div>
@@ -564,7 +571,7 @@
   else {
     requestAnimationFrame(() => intro.classList.add('speel'));
     intro.addEventListener('click', eindIntro);
-    setTimeout(eindIntro, 9400);  // tekst staat ruim 2 seconden volledig in beeld
+    setTimeout(eindIntro, 10000);  // tekst staat ruim 2 seconden volledig in beeld
   }
 
   /* ---------- Nummer laden ---------- */
