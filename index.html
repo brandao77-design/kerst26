@@ -166,17 +166,18 @@
   @keyframes straal { 0% { transform: scaleX(0); opacity: 0; } 30% { opacity: 1; } 70% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
   .intro .titels { position: relative; text-align: center; padding: 0 16px; }
   .intro .presents {
-    font-size: .68rem; letter-spacing: .5em; text-indent: .5em; color: var(--tekst-zacht); font-weight: 600;
-    opacity: 0; margin: 0 0 18px;
+    font-size: .72rem; letter-spacing: .4em; text-indent: .4em; line-height: 2; color: var(--tekst-zacht); font-weight: 600;
+    opacity: 0; margin: 26px 0 0;
   }
-  .intro.speel .presents { animation: fade 1s ease 2.2s forwards; }
+  .intro.speel .presents { animation: fade 1.2s ease 3.8s forwards; }
   .intro .naam {
-    font-family: var(--display); font-size: clamp(3rem, 15vw, 6.5rem); line-height: .85; letter-spacing: .02em;
+    font-family: var(--display); font-size: clamp(2.4rem, 11vw, 4.6rem); line-height: 1; letter-spacing: .03em; text-transform: uppercase;
     margin: 0; padding-top: .18em; opacity: 0; transform: scale(1.35); filter: blur(12px);
     background: linear-gradient(180deg, #fff 0%, var(--goud-licht) 45%, var(--goud) 70%, var(--goud-donker) 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .intro.speel .naam { animation: naam 1.8s cubic-bezier(.2,.7,.1,1) 2.7s forwards; }
+  .intro .naam span { display: block; }
+  .intro.speel .naam { animation: naam 1.8s cubic-bezier(.2,.7,.1,1) 2.2s forwards; }
   @keyframes naam { to { opacity: 1; transform: scale(1); filter: blur(0); } }
   @keyframes fade { to { opacity: 1; } }
   .intro .overslaan {
@@ -205,15 +206,15 @@
 
   h1 {
     margin: 0; padding: .18em 0 0 .015em; font-family: var(--display); font-weight: 400;
-    font-size: clamp(3rem, 15vw, 5rem); line-height: .8; letter-spacing: .015em;
+    font-size: clamp(2.5rem, 11.5vw, 3.8rem); line-height: 1; letter-spacing: .02em; white-space: nowrap;
     background: linear-gradient(180deg, #ffffff 0%, #ece4d4 48%, #b9ad97 52%, #f3efe7 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 10px 30px rgba(0,0,0,.6));
     position: relative;
   }
-  h1 span { display: block; }
+  h1 span { display: inline; }
   h1 .amp {
-    font-family: var(--serif); font-style: italic; font-size: .42em; line-height: .95; letter-spacing: 0;
+    font-family: var(--serif); font-style: italic; font-size: .72em; line-height: 1; letter-spacing: 0; margin: 0 .16em;
     background: linear-gradient(180deg, var(--goud-licht), var(--goud) 60%, var(--goud-donker));
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
@@ -429,8 +430,8 @@
   <div class="panelen"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="straal"></div>
   <div class="titels">
-    <p class="presents">PAPA &amp; MAMA PRESENTEREN</p>
-    <p class="naam">ZOË &amp; JESSE</p>
+    <p class="naam"><span>Two journeys.</span><span>Two dreams.</span><span>One proud family.</span></p>
+    <p class="presents">A CHRISTMAS SPECIAL<br>BY PAPA &amp; MAMA</p>
   </div>
   <p class="overslaan">TIK OM DOOR TE GAAN</p>
 </div>
@@ -547,7 +548,7 @@
   else {
     requestAnimationFrame(() => intro.classList.add('speel'));
     intro.addEventListener('click', eindIntro);
-    setTimeout(eindIntro, 6200);
+    setTimeout(eindIntro, 7400);
   }
 
   /* ---------- Nummer laden ---------- */
