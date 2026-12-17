@@ -21,13 +21,17 @@
     --goud-donker: #a5874f;
     --tekst: #f3efe7;
     --tekst-zacht: rgba(243, 239, 231, .64);
-    --tekst-stil: rgba(243, 239, 231, .38);
+    --tekst-stil: rgba(243, 239, 231, .55);
     --lijn: rgba(217, 191, 140, .18);
     --display: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
     --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --serif: "Instrument Serif", Georgia, serif;
     --energie: 0; /* 0..1, gestuurd door de muziek */
+    --leven: 0;   /* 0..1, achtergrond komt tot leven tijdens afspelen */
   }
+  @property --leven { syntax: '<number>'; inherits: true; initial-value: 0; }
+  body { transition: --leven 3.5s ease; }
+  body.speelt { --leven: 1; }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { background: var(--zwart); }
@@ -50,6 +54,8 @@
       radial-gradient(60% 45% at 50% 8%, rgba(29,122,92,.40), transparent 70%),
       radial-gradient(50% 40% at 85% 95%, rgba(110,20,35,.45), transparent 70%),
       radial-gradient(45% 35% at 10% 90%, rgba(15,74,56,.35), transparent 70%);
+    opacity: calc(.6 + var(--leven) * .4);
+    transform: scale(calc(1 + var(--leven) * .04));
   }
 
   /* lichtmasten: twee bundels vanuit de hoeken */
@@ -58,8 +64,7 @@
     background: linear-gradient(180deg, rgba(243,226,189,.20), rgba(243,226,189,.05) 45%, transparent 75%);
     clip-path: polygon(48% 0, 52% 0, 100% 100%, 0 100%);
     filter: blur(18px); mix-blend-mode: screen;
-    opacity: calc(.55 + var(--energie) * .45);
-    transition: opacity .25s linear;
+    opacity: calc(.4 + var(--leven) * .25 + var(--energie) * .35);
   }
   .mast.links { left: -38vmax; transform: rotate(-28deg); transform-origin: 50% 0; }
   .mast.rechts { right: -38vmax; transform: rotate(28deg); transform-origin: 50% 0; }
@@ -70,11 +75,33 @@
   }
   .mast-bron.links { left: -30px; } .mast-bron.rechts { right: -30px; }
 
+  /* lage stadionverlichting vanuit de onderste hoeken */
+  .mast.onder {
+    top: auto; bottom: -10vh; width: 55vmax; height: 90vh;
+    background: linear-gradient(0deg, rgba(243,226,189,.14), rgba(243,226,189,.03) 45%, transparent 75%);
+    clip-path: polygon(0 0, 100% 0, 52% 100%, 48% 100%);
+    opacity: calc(.3 + var(--leven) * .3 + var(--energie) * .25);
+  }
+  .mast.onder.links { left: -30vmax; transform: rotate(32deg); transform-origin: 50% 100%; }
+  .mast.onder.rechts { right: -30vmax; left: auto; transform: rotate(-32deg); transform-origin: 50% 100%; }
+  .mast-bron.onder { top: auto; bottom: -10px; width: 90px; height: 44px; opacity: calc(.45 + var(--leven) * .35); }
+
+  /* warme, onscherpe kerstlichtjes langs de randen */
+  .lichtjes { position: absolute; inset: 0; opacity: calc(.75 + var(--leven) * .25); mix-blend-mode: screen; }
+  .lichtjes i {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255,222,165,1), rgba(255,170,80,.45) 50%, transparent);
+    filter: blur(var(--b, 6px)); opacity: var(--o, .5);
+    animation: adem var(--d, 8s) ease-in-out infinite; animation-delay: var(--v, 0s);
+  }
+  .lichtjes i.rood { background: radial-gradient(closest-side, rgba(220,90,90,.75), rgba(163,36,58,.3) 55%, transparent); }
+  @keyframes adem { 50% { opacity: calc(var(--o, .5) * .45); } }
+
   /* voetbalveld, in perspectief, nauwelijks zichtbaar */
   .veld {
     position: absolute; left: 50%; bottom: -8vh; width: 180vmax; height: 90vh;
     transform: translateX(-50%) perspective(600px) rotateX(62deg); transform-origin: 50% 100%;
-    opacity: .09;
+    opacity: calc(.08 + var(--leven) * .06);
     -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 85%);
             mask-image: linear-gradient(to top, #000 10%, transparent 85%);
   }
@@ -143,7 +170,7 @@
   }
   .intro.speel .presents { animation: fade 1s ease 2.2s forwards; }
   .intro .naam {
-    font-family: var(--display); font-size: clamp(4rem, 22vw, 10rem); line-height: .85; letter-spacing: .02em;
+    font-family: var(--display); font-size: clamp(3rem, 15vw, 6.5rem); line-height: .85; letter-spacing: .02em;
     margin: 0; padding-top: .18em; opacity: 0; transform: scale(1.35); filter: blur(12px);
     background: linear-gradient(180deg, #fff 0%, var(--goud-licht) 45%, var(--goud) 70%, var(--goud-donker) 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -163,7 +190,7 @@
   main {
     position: relative; z-index: 2;
     width: 100%; max-width: 480px; margin: 0 auto;
-    padding: max(52px, env(safe-area-inset-top)) 20px max(64px, env(safe-area-inset-bottom));
+    padding: max(34px, env(safe-area-inset-top)) 20px max(48px, env(safe-area-inset-bottom));
     display: flex; flex-direction: column; align-items: center; text-align: center;
   }
   .in { opacity: 0; transform: translateY(16px); }
@@ -172,12 +199,12 @@
   .klaar .in.d4 { animation-delay: .6s; } .klaar .in.d5 { animation-delay: .85s; }
   @keyframes in { to { opacity: 1; transform: none; } }
 
-  .boven { font-size: .68rem; font-weight: 600; letter-spacing: .36em; text-indent: .36em; color: var(--goud); margin: 0; white-space: nowrap; }
+  .boven { font-size: .72rem; font-weight: 600; letter-spacing: .36em; text-indent: .36em; color: var(--goud); margin: 0; white-space: nowrap; }
   .boven .punt { color: var(--bordeaux-licht); margin: 0 .3em; }
 
   h1 {
-    margin: 6px 0 0; padding-top: .18em; font-family: var(--display); font-weight: 400;
-    font-size: clamp(4.4rem, 24vw, 7.6rem); line-height: .82; letter-spacing: .015em;
+    margin: 0; padding: .18em 0 0 .015em; font-family: var(--display); font-weight: 400;
+    font-size: clamp(3rem, 15vw, 5rem); line-height: .8; letter-spacing: .015em;
     background: linear-gradient(180deg, #ffffff 0%, #ece4d4 48%, #b9ad97 52%, #f3efe7 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 10px 30px rgba(0,0,0,.6));
@@ -185,22 +212,22 @@
   }
   h1 span { display: block; }
   h1 .amp {
-    font-family: var(--serif); font-style: italic; font-size: .42em; line-height: 1.1; letter-spacing: 0;
+    font-family: var(--serif); font-style: italic; font-size: .42em; line-height: .95; letter-spacing: 0;
     background: linear-gradient(180deg, var(--goud-licht), var(--goud) 60%, var(--goud-donker));
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .slogan {
-    margin: 26px 0 0; font-family: var(--serif); font-style: italic; font-size: 1.42rem; line-height: 1.25;
+    margin: 16px 0 0; font-family: var(--serif); font-style: italic; font-size: 1.32rem; line-height: 1.22;
     color: var(--goud-licht);
   }
   .slogan span { display: block; color: var(--tekst-zacht); }
-  .sub { margin: 18px 0 0; font-size: .92rem; color: var(--tekst-zacht); max-width: 22em; line-height: 1.55; }
+  .sub { margin: 10px 0 0; font-size: .95rem; color: var(--tekst-zacht); max-width: 22em; line-height: 1.55; }
 
   /* =========================================================
      SPELER
      ========================================================= */
   .speler {
-    width: 100%; margin-top: 44px; padding: 28px 22px 26px; position: relative;
+    width: 100%; margin-top: 24px; padding: 20px 20px 20px; position: relative;
     border-radius: 26px; isolation: isolate;
     background: linear-gradient(180deg, rgba(14,22,19,.82), rgba(8,10,9,.88));
     border: 1px solid rgba(217,191,140,.14);
@@ -217,19 +244,19 @@
   }
   .speler-kop { display: flex; align-items: center; gap: 16px; text-align: left; }
   .hoes {
-    flex: none; width: 64px; height: 64px; border-radius: 10px; position: relative; overflow: hidden;
-    background:
-      radial-gradient(circle, rgba(0,0,0,.35) 1px, transparent 1.5px) 0 0/5px 5px,
-      linear-gradient(140deg, var(--bordeaux-licht), var(--bordeaux) 55%, #200509);
-    display: grid; place-items: center; box-shadow: 0 10px 24px -8px rgba(0,0,0,.8);
+    flex: none; width: 66px; height: 66px; border-radius: 14px; position: relative; overflow: hidden;
+    background: radial-gradient(circle at 50% 30%, #1c1a14, #0a0907 75%);
+    border: 1px solid rgba(217,191,140,.28);
+    display: grid; place-items: center;
+    box-shadow: 0 10px 24px -8px rgba(0,0,0,.8), inset 0 0 18px rgba(217,191,140,.08);
   }
-  .hoes b { font-family: var(--display); font-weight: 400; font-size: 1.55rem; color: var(--goud-licht); letter-spacing: .04em; line-height: 1; }
-  .hoes::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255,255,255,.18), transparent 45%); }
-  .label { font-size: .6rem; font-weight: 600; letter-spacing: .26em; color: var(--bordeaux-licht); margin: 0 0 4px; }
+  .hoes svg { width: 54px; height: 54px; filter: drop-shadow(0 0 6px rgba(243,226,189,.25)); }
+  .hoes::after { content: ""; position: absolute; inset: 0; background: linear-gradient(155deg, rgba(255,255,255,.10), transparent 40%); pointer-events: none; }
+  .label { font-size: .68rem; font-weight: 700; letter-spacing: .22em; color: var(--bordeaux-licht); margin: 0 0 4px; }
   .nummer { font-family: var(--display); font-weight: 400; font-size: 2rem; letter-spacing: .03em; line-height: 1; margin: 0; }
-  .artiest { font-size: .9rem; color: var(--goud); margin: 4px 0 0; font-weight: 500; }
+  .artiest { font-size: .95rem; color: var(--goud); margin: 4px 0 0; font-weight: 500; }
 
-  .golf { display: block; width: 100%; height: 76px; margin: 24px 0 14px; }
+  .golf { display: block; width: 100%; height: 58px; margin: 14px 0 6px; }
 
   input[type=range] {
     -webkit-appearance: none; appearance: none; width: 100%; height: 24px; margin: 0;
@@ -252,9 +279,9 @@
   }
   input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgba(217,191,140,.5); }
 
-  .tijden { display: flex; justify-content: space-between; margin-top: 4px; font-size: .72rem; color: var(--tekst-stil); font-variant-numeric: tabular-nums; }
+  .tijden { display: flex; justify-content: space-between; margin-top: 2px; font-size: .8rem; font-weight: 500; color: var(--tekst-zacht); font-variant-numeric: tabular-nums; }
 
-  .bediening { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 18px; }
+  .bediening { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 8px; }
   .sprong {
     width: 50px; height: 50px; border-radius: 50%; border: 0; background: none; cursor: pointer;
     color: var(--tekst-zacht); display: grid; place-items: center; transition: color .2s, background .2s;
@@ -262,7 +289,7 @@
   .sprong:hover { color: var(--tekst); background: rgba(255,255,255,.05); }
   .sprong svg { width: 27px; height: 27px; }
   .play {
-    position: relative; width: 86px; height: 86px; border-radius: 50%; border: 0; cursor: pointer;
+    position: relative; width: 78px; height: 78px; border-radius: 50%; border: 0; cursor: pointer;
     background: linear-gradient(160deg, var(--goud-licht), var(--goud) 45%, var(--goud-donker));
     color: #140f08; display: grid; place-items: center;
     box-shadow: 0 14px 34px -10px rgba(217,191,140,.6), 0 0 calc(10px + var(--energie) * 40px) rgba(243,226,189, calc(.15 + var(--energie) * .45)), inset 0 1px 0 rgba(255,255,255,.55);
@@ -270,7 +297,13 @@
   }
   .play:active { transform: scale(.95); }
   .play:focus-visible, .sprong:focus-visible, .knop-tekst:focus-visible { outline: 2px solid var(--goud-licht); outline-offset: 4px; }
-  .play svg { width: 30px; height: 30px; position: relative; z-index: 1; }
+  .play svg { width: 28px; height: 28px; position: relative; z-index: 1; }
+  .play .gloed {
+    position: absolute; inset: -28px; border-radius: 50%; z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(243,226,189,.55), rgba(217,191,140,.18) 55%, transparent);
+    opacity: 0; transform: scale(.85); transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+  .speelt .play .gloed { opacity: calc(.55 + var(--energie) * .45); transform: scale(calc(.95 + var(--energie) * .15)); transition: opacity .6s ease; }
   .play .i-pauze { display: none; }
   .speelt .play .i-play { display: none; }
   .speelt .play .i-pauze { display: block; }
@@ -281,7 +314,7 @@
   .play::after { animation-delay: 1.4s; }
   @keyframes puls { from { transform: scale(1); opacity: .9; } to { transform: scale(1.65); opacity: 0; } }
 
-  .voet { margin-top: 40px; font-size: .68rem; letter-spacing: .3em; color: var(--tekst-stil); }
+  .voet { margin: 26px 0 0; font-size: .72rem; font-weight: 500; letter-spacing: .28em; text-indent: .28em; color: var(--tekst-stil); }
 
   .melding { color: var(--tekst-zacht); font-size: .95rem; margin-top: 40px; }
 
@@ -299,9 +332,26 @@
     background: radial-gradient(60% 40% at 50% 45%, rgba(110,20,35,.35), transparent 70%),
                 radial-gradient(40% 30% at 50% 55%, rgba(217,191,140,.10), transparent 70%);
   }
-  .pc-inhoud { position: relative; max-width: 460px; width: 100%; padding: 60px 24px; text-align: center; }
+  /* filmbalken */
+  .postcredit .balk { position: fixed; left: 0; right: 0; height: 9vh; background: #000; z-index: 3; transform: scaleY(0); transition: transform 1.2s cubic-bezier(.6,0,.2,1); }
+  .postcredit .balk.b { top: 0; transform-origin: top; } .postcredit .balk.o { bottom: 0; transform-origin: bottom; }
+  .postcredit.open .balk { transform: scaleY(1); }
+
+  /* aftiteling die omhoog rolt */
+  .aftiteling { position: fixed; inset: 0; overflow: hidden; pointer-events: none; transition: opacity 1.2s ease; }
+  .aftiteling .rol { position: absolute; left: 0; right: 0; top: 100%; text-align: center; padding: 0 24px; }
+  .postcredit.rollen .aftiteling .rol { animation: rol 11s linear forwards; }
+  @keyframes rol { to { transform: translateY(calc(-100% - 100vh)); } }
+  .postcredit.scene .aftiteling { opacity: 0; }
+  .rol dt { font-size: .66rem; font-weight: 600; letter-spacing: .3em; text-indent: .3em; color: var(--tekst-stil); margin-top: 44px; }
+  .rol dt:first-child { margin-top: 0; }
+  .rol dd { margin: 8px 0 0; font-family: var(--display); font-size: 1.9rem; letter-spacing: .06em; padding-left: .06em; color: var(--tekst); line-height: 1.05; }
+  .rol .einde { margin-top: 70px; font-family: var(--serif); font-style: italic; font-size: 1.2rem; color: var(--goud); }
+
+  .pc-inhoud { position: relative; z-index: 2; max-width: 460px; width: 100%; padding: 60px 24px; text-align: center; }
   .pc-inhoud > * { opacity: 0; transform: translateY(10px); transition: opacity 1.4s ease, transform 1.4s cubic-bezier(.2,.7,.2,1); }
   .postcredit.speel .pc-inhoud > * { opacity: 1; transform: none; }
+  .pc-inhoud { visibility: hidden; } .postcredit.speel .pc-inhoud { visibility: visible; }
   .postcredit.speel .pc-inhoud > :nth-child(1) { transition-delay: 1.2s; }
   .postcredit.speel .pc-inhoud > :nth-child(2) { transition-delay: 3.4s; }
   .postcredit.speel .pc-inhoud > :nth-child(3) { transition-delay: 5.4s; }
@@ -309,26 +359,26 @@
   .postcredit.speel .pc-inhoud > :nth-child(5) { transition-delay: 9.6s; }
   .postcredit.speel .pc-inhoud > :nth-child(6) { transition-delay: 11s; }
   .omt {
-    font-family: var(--display); font-size: clamp(2.8rem, 14vw, 4.6rem); letter-spacing: .06em; line-height: .9; margin: 0;
+    font-family: var(--display); font-size: clamp(2.8rem, 14vw, 4.6rem); letter-spacing: .06em; line-height: .9; margin: 0; padding-left: .06em;
     background: linear-gradient(180deg, #fff, var(--goud-licht) 50%, var(--goud));
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 0 24px rgba(163,36,58,.55));
   }
   .pc-vraag { margin: 30px 0 0; font-family: var(--serif); font-style: italic; font-size: 1.5rem; color: var(--tekst-zacht); }
   .pc-cadeau { margin: 26px 0 0; font-family: var(--serif); font-size: 1.6rem; line-height: 1.3; color: var(--tekst); }
-  .pc-trots { margin: 34px 0 0; font-family: var(--display); font-size: 2rem; letter-spacing: .05em; color: var(--goud-licht); line-height: 1.05; }
+  .pc-trots { margin: 34px 0 0; padding-left: .05em; font-family: var(--display); font-size: 2rem; letter-spacing: .05em; color: var(--goud-licht); line-height: 1.05; }
   .pc-groet { margin: 36px 0 0; font-size: .95rem; color: var(--tekst-zacht); line-height: 1.7; }
   .pc-groet strong { display: block; color: var(--tekst); font-weight: 600; font-size: 1.1rem; }
   .pc-knoppen { margin-top: 48px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
   .knop-tekst {
     border: 1px solid var(--lijn); background: none; color: var(--tekst-zacht); cursor: pointer;
-    font: 600 .72rem var(--sans); letter-spacing: .2em; padding: 12px 18px; border-radius: 999px;
+    font: 600 .74rem var(--sans); letter-spacing: .2em; padding: 12px 16px 12px calc(16px + .2em); border-radius: 999px;
   }
   .knop-tekst:hover { color: var(--tekst); border-color: rgba(217,191,140,.4); }
 
   @media (min-width: 700px) {
-    main { padding-top: 80px; }
-    .speler { padding: 32px 30px 30px; }
+    main { padding-top: 56px; }
+    .speler { padding: 26px 28px 24px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -338,6 +388,9 @@
     .play::before, .play::after { animation: none; opacity: 0; }
     .mast, .speler::before { transition: none; }
     .pc-inhoud > * { transform: none; transition: opacity .8s ease; }
+    .lichtjes i { animation: none; }
+    body { transition: none; }
+    .postcredit .balk { transition: none; }
     .postcredit.speel .pc-inhoud > :nth-child(n) { transition-delay: 0s; }
   }
 </style>
@@ -361,6 +414,9 @@
   </div>
   <div class="mast links"></div><div class="mast rechts"></div>
   <div class="mast-bron links"></div><div class="mast-bron rechts"></div>
+  <div class="mast onder links"></div><div class="mast onder rechts"></div>
+  <div class="mast-bron onder links"></div><div class="mast-bron onder rechts"></div>
+  <div class="lichtjes" id="lichtjes"></div>
   <div class="halftone"></div>
   <div class="vignet"></div>
 </div>
@@ -386,7 +442,30 @@
 
   <section class="speler in d5" id="speler" aria-label="Muziekspeler">
     <div class="speler-kop">
-      <div class="hoes" aria-hidden="true"><b>Z&amp;J</b></div>
+      <div class="hoes" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <defs>
+            <linearGradient id="goudVerloop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f6e7c6"/><stop offset=".5" stop-color="#d9bf8c"/><stop offset="1" stop-color="#9c7d45"/>
+            </linearGradient>
+            <clipPath id="schildVorm"><path d="M32 5 L53 11.5 V30 C53 44.5 44 54 32 59 C20 54 11 44.5 11 30 V11.5 Z"/></clipPath>
+          </defs>
+          <!-- schild (clubwapen / heldenschild) -->
+          <path d="M32 5 L53 11.5 V30 C53 44.5 44 54 32 59 C20 54 11 44.5 11 30 V11.5 Z" fill="rgba(217,191,140,.06)" stroke="url(#goudVerloop)" stroke-width="1.6"/>
+          <path d="M32 9 L49.5 14.4 V30 C49.5 42.3 42 50.4 32 54.8 C22 50.4 14.5 42.3 14.5 30 V14.4 Z" fill="none" stroke="url(#goudVerloop)" stroke-width=".6" opacity=".55"/>
+          <!-- voetbalnaden, heel subtiel in het schild -->
+          <g clip-path="url(#schildVorm)" stroke="url(#goudVerloop)" stroke-width=".7" fill="none" opacity=".22">
+            <path d="M32 40 l5 3.6 -1.9 5.9 h-6.2 l-1.9 -5.9 z"/>
+            <path d="M32 40 v-5 M37 43.6 l4.6 -1.7 M35.1 49.5 l2.9 4.2 M28.9 49.5 l-2.9 4.2 M27 43.6 l-4.6 -1.7"/>
+          </g>
+          <!-- ster -->
+          <path d="M32 12.6 l1.55 3.15 3.45 .5 -2.5 2.45 .6 3.45 -3.1 -1.63 -3.1 1.63 .6 -3.45 -2.5 -2.45 3.45 -.5 z" fill="url(#goudVerloop)"/>
+          <!-- monogram -->
+          <text x="32" y="38.5" text-anchor="middle" font-family="Bebas Neue, Impact, sans-serif" font-size="15.5" letter-spacing=".6" fill="url(#goudVerloop)">Z·J</text>
+          <path d="M21 42.2 H43" stroke="url(#goudVerloop)" stroke-width=".6" opacity=".6"/>
+          <text x="32" y="47.6" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="3.6" letter-spacing="1.1" fill="#d9bf8c" opacity=".85">2026</text>
+        </svg>
+      </div>
       <div>
         <p class="label">NIEUWE RELEASE</p>
         <h2 class="nummer" id="nummer">TROTS OP JULLIE</h2>
@@ -404,6 +483,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><text x="12" y="15.5" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-family="Inter, sans-serif" font-weight="600">10</text></svg>
       </button>
       <button class="play" id="play" aria-label="Afspelen">
+        <span class="gloed" aria-hidden="true"></span>
         <svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
         <svg class="i-pauze" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
       </button>
@@ -421,6 +501,16 @@
 
 <!-- Post-credit scene -->
 <section class="postcredit" id="postcredit" aria-live="polite" aria-hidden="true">
+  <div class="balk b"></div><div class="balk o"></div>
+  <div class="aftiteling" aria-hidden="true">
+    <dl class="rol">
+      <dt>MET IN DE HOOFDROLLEN</dt><dd>ZOË</dd><dd>JESSE</dd>
+      <dt>TEKST &amp; MUZIEK</dt><dd>PAPA &amp; MAMA</dd>
+      <dt>GEPRODUCEERD MET</dt><dd>HEEL VEEL LIEFDE</dd>
+      <dt>OPGENOMEN</dt><dd>KERST 2026</dd>
+      <dd class="einde">Every hero has a story.</dd>
+    </dl>
+  </div>
   <div class="pc-inhoud">
     <p class="omt">ONE MORE THING...</p>
     <p class="pc-vraag">Dachten jullie dat dit alles was?</p>
@@ -488,8 +578,8 @@
       ctx = new AC();
       const bron = ctx.createMediaElementSource(audio);
       analyser = ctx.createAnalyser();
-      analyser.fftSize = 256;
-      analyser.smoothingTimeConstant = .8;
+      analyser.fftSize = 512;
+      analyser.smoothingTimeConstant = .78;
       bron.connect(analyser); analyser.connect(ctx.destination);
       data = new Uint8Array(analyser.frequencyBinCount);
     } catch (e) { analyser = null; }
@@ -501,8 +591,8 @@
   $('terug').addEventListener('click', () => { audio.currentTime = Math.max(0, audio.currentTime - 10); });
   $('vooruit').addEventListener('click', () => { if (audio.duration) audio.currentTime = Math.min(audio.duration - .1, audio.currentTime + 10); });
 
-  audio.addEventListener('play', () => { app.classList.add('speelt'); playKnop.setAttribute('aria-label', 'Pauzeren'); });
-  audio.addEventListener('pause', () => { app.classList.remove('speelt'); playKnop.setAttribute('aria-label', 'Afspelen'); });
+  audio.addEventListener('play', () => { app.classList.add('speelt'); document.body.classList.add('speelt'); playKnop.setAttribute('aria-label', 'Pauzeren'); });
+  audio.addEventListener('pause', () => { app.classList.remove('speelt'); document.body.classList.remove('speelt'); playKnop.setAttribute('aria-label', 'Afspelen'); });
   audio.addEventListener('loadedmetadata', () => { $('totaal').textContent = mmss(audio.duration); });
 
   let slepen = false;
@@ -532,26 +622,60 @@
     navigator.mediaSession.setActionHandler('seekforward', () => $('vooruit').click());
   }
 
-  /* ---------- Post-credit scene ---------- */
+  /* ---------- Aftiteling + post-credit scene ---------- */
   const pc = $('postcredit');
+  let pcTimers = [];
+  function startScene() {
+    pcTimers.forEach(clearTimeout); pcTimers = [];
+    pc.classList.add('scene');
+    pcTimers.push(setTimeout(() => pc.classList.add('speel'), rustig ? 0 : 1300));
+    pcTimers.push(setTimeout(() => $('sluit').focus({ preventScroll: true }), rustig ? 100 : 12800));
+  }
   audio.addEventListener('ended', () => {
     pc.setAttribute('aria-hidden', 'false');
     pc.classList.add('open');
-    setTimeout(() => pc.classList.add('speel'), 50);
-    setTimeout(() => $('sluit').focus({ preventScroll: true }), rustig ? 100 : 11500);
+    if (rustig) { startScene(); return; }
+    pcTimers.push(setTimeout(() => pc.classList.add('rollen'), 1400));
+    pcTimers.push(setTimeout(startScene, 1400 + 11000));
+  });
+  pc.addEventListener('click', e => {
+    if (pc.classList.contains('rollen') && !pc.classList.contains('scene') && !e.target.closest('button')) startScene();
   });
   function sluitPc() {
-    pc.classList.remove('open', 'speel');
+    pcTimers.forEach(clearTimeout); pcTimers = [];
+    pc.classList.remove('open', 'rollen', 'scene', 'speel');
     pc.setAttribute('aria-hidden', 'true');
   }
   $('sluit').addEventListener('click', sluitPc);
   $('opnieuw').addEventListener('click', () => { sluitPc(); audio.currentTime = 0; speel(); });
 
+  /* ---------- Kerstlichtjes langs de randen ---------- */
+  (() => {
+    const plek = $('lichtjes');
+    // vaste posities (procenten) zodat het er altijd rustig en evenwichtig uitziet
+    const punten = [
+      [3,8,34],[1,22,22],[5,37,40],[2,55,26],[4,71,36],[1,86,24],
+      [97,12,30],[99,28,22],[95,44,38],[98,61,26],[96,77,34],[99,92,22],
+      [18,1,24],[34,2,18],[66,1,22],[82,2,28]
+    ];
+    punten.forEach(([x, y, d], i) => {
+      const l = document.createElement('i');
+      if (i % 5 === 2) l.className = 'rood';
+      l.style.left = `calc(${x}% - ${d / 2}px)`; l.style.top = `calc(${y}% - ${d / 2}px)`;
+      l.style.width = l.style.height = d + 'px';
+      l.style.setProperty('--b', (3 + (d / 40) * 6).toFixed(1) + 'px');
+      l.style.setProperty('--o', (.55 + (i % 3) * .15).toFixed(2));
+      l.style.setProperty('--d', (7 + (i % 4) * 1.7).toFixed(1) + 's');
+      l.style.setProperty('--v', (-i * 1.3).toFixed(1) + 's');
+      plek.appendChild(l);
+    });
+  })();
+
   /* ---------- Waveform + energie ---------- */
   const golf = $('golf'), g = golf.getContext('2d');
   const BALKEN = 46;
   const hoogtes = new Array(BALKEN).fill(0);
-  let energie = 0;
+  let energie = 0, basGem = .3, stilteFrames = 0;
   function maatGolf() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     golf.width = golf.clientWidth * dpr; golf.height = golf.clientHeight * dpr;
@@ -563,15 +687,25 @@
     const speelt = !audio.paused;
     if (analyser && speelt) analyser.getByteFrequencyData(data);
 
-    // energie voor lichteffecten (vooral lage tonen = beat)
-    let doelEnergie = 0;
+    // Controle: geeft de analyser echt data? (sommige browsers geven alleen nullen)
+    let heeftData = false;
     if (speelt && analyser) {
-      let som = 0; for (let i = 1; i < 12; i++) som += data[i];
-      doelEnergie = Math.min(1, Math.max(0, (som / 11 / 255 - .35) / .55));
-    } else if (speelt) {
-      doelEnergie = .35 + .25 * Math.sin(tijd / 230);
+      for (let i = 0; i < 64; i++) if (data[i]) { heeftData = true; break; }
+      if (heeftData) stilteFrames = 0; else if (audio.currentTime > .5) stilteFrames++;
     }
-    energie += (doelEnergie - energie) * (doelEnergie > energie ? .35 : .08);
+    const echt = speelt && analyser && (heeftData || stilteFrames < 90);
+
+    // energie voor lichteffecten (vooral lage tonen = beat), met automatische versterking
+    let doelEnergie = 0;
+    if (echt) {
+      let som = 0; for (let i = 1; i < 8; i++) som += data[i];
+      const bas = som / 7 / 255;
+      basGem += (bas - basGem) * .02;
+      doelEnergie = Math.min(1, Math.max(0, (bas - basGem * .85) / .18));
+    } else if (speelt) {
+      doelEnergie = .3 + .3 * Math.max(0, Math.sin(tijd / 230)) ** 3;
+    }
+    energie += (doelEnergie - energie) * (doelEnergie > energie ? .4 : .07);
     if (!rustig) root.style.setProperty('--energie', energie.toFixed(3));
 
     const stap = w / BALKEN, breed = Math.max(2, stap * .42);
@@ -579,9 +713,12 @@
     for (let i = 0; i < BALKEN; i++) {
       const afstand = Math.abs(i - (BALKEN - 1) / 2) / ((BALKEN - 1) / 2);
       let doel;
-      if (speelt && analyser) {
-        const bin = Math.floor(2 + afstand * (data.length * .55));
-        doel = (data[bin] / 255) ** 1.4;
+      if (echt) {
+        // logaritmische verdeling: bas in het midden, hoog aan de buitenkant
+        const van = Math.floor(2 * Math.pow(70, afstand)), tot = Math.max(van + 1, Math.floor(2 * Math.pow(70, afstand + 1 / BALKEN * 2)));
+        let som = 0; for (let b = van; b < tot; b++) som += data[b];
+        const v = som / (tot - van) / 255;
+        doel = Math.min(1, Math.max(.04, ((v - .12) / .7) * (1 + afstand * .9)) ** 1.15);
       } else if (speelt) {
         doel = .25 + .45 * Math.abs(Math.sin(tijd / 260 + i * .7)) * (1 - afstand * .6);
       } else {
