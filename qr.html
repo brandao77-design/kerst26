@@ -20,7 +20,7 @@
 <div class="raster" id="raster"></div>
 <script>
   const basis = location.href.replace(/qr\.html.*$/, '');
-  fetch('songs.json').then(r => r.json()).then(lijst => {
+  fetch('songs.json', { cache: 'no-store' }).then(r => r.json()).then(lijst => {
     const raster = document.getElementById('raster');
     lijst.forEach(nr => {
       const url = basis + '?n=' + encodeURIComponent(nr.id);

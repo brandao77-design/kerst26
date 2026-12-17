@@ -576,7 +576,7 @@
 
   /* ---------- Nummer laden ---------- */
   const id = new URLSearchParams(location.search).get('n');
-  fetch('songs.json').then(r => r.json()).then(lijst => {
+  fetch('songs.json', { cache: 'no-store' }).then(r => r.json()).then(lijst => {
     const nr = id ? lijst.find(x => x.id === id) : lijst[0];
     if (!nr) {
       $('speler').hidden = true;
