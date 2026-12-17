@@ -361,7 +361,7 @@
   /* aftiteling die omhoog rolt */
   .aftiteling { position: fixed; inset: 0; overflow: hidden; pointer-events: none; transition: opacity 1.2s ease; }
   .aftiteling .rol { position: absolute; left: 0; right: 0; top: 100%; text-align: center; padding: 0 24px; }
-  .postcredit.rollen .aftiteling .rol { animation: rol 11s linear forwards; }
+  .postcredit.rollen .aftiteling .rol { animation: rol 7s linear forwards; }
   @keyframes rol { to { transform: translateY(calc(-100% - 100vh)); } }
   .postcredit.scene .aftiteling { opacity: 0; }
   .rol dt { font-size: .66rem; font-weight: 600; letter-spacing: .3em; text-indent: .3em; color: var(--tekst-stil); margin-top: 44px; }
@@ -712,7 +712,7 @@
     pc.classList.add('open');
     if (rustig) { startScene(); return; }
     pcTimers.push(setTimeout(() => pc.classList.add('rollen'), 600));
-    pcTimers.push(setTimeout(startScene, 600 + 11000));
+    pcTimers.push(setTimeout(startScene, 600 + 7000));
   }
   audio.addEventListener('timeupdate', () => {
     if (audio.duration && !audio.paused && audio.duration - audio.currentTime < 2) startEinde();
