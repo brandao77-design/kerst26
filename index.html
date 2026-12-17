@@ -34,7 +34,8 @@
   body.speelt { --leven: 1; }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { background: var(--zwart); }
+  html { background: var(--zwart); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  button, input, .intro { touch-action: manipulation; }
   body {
     margin: 0; min-height: 100vh; min-height: 100dvh; overflow-x: hidden;
     background: var(--zwart); color: var(--tekst);
@@ -587,6 +588,9 @@
 
   /* ---------- Bediening ---------- */
   function speel() { startAnalyse(); audio.play().catch(() => {}); }
+  function hervat() { if (ctx && ctx.state !== 'running' && !audio.paused) ctx.resume().catch(() => {}); }
+  audio.addEventListener('play', hervat);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) hervat(); });
   playKnop.addEventListener('click', () => audio.paused ? speel() : audio.pause());
   $('terug').addEventListener('click', () => { audio.currentTime = Math.max(0, audio.currentTime - 10); });
   $('vooruit').addEventListener('click', () => { if (audio.duration) audio.currentTime = Math.min(audio.duration - .1, audio.currentTime + 10); });
