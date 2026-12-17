@@ -345,7 +345,7 @@
   .postcredit {
     position: fixed; inset: 0; z-index: 45; background: #000; overflow-y: auto;
     display: flex; align-items: center; justify-content: center;
-    opacity: 0; visibility: hidden; transition: opacity 2.6s ease, visibility 2.6s;
+    opacity: 0; visibility: hidden; transition: opacity 1.6s ease, visibility 1.6s;
   }
   .postcredit.open { opacity: 1; visibility: visible; }
   .postcredit::before {
@@ -409,7 +409,7 @@
     position: absolute; left: 0; right: 0; top: var(--tekst-top, 62%);
     padding: 0 20px max(24px, env(safe-area-inset-bottom)); text-align: center;
   }
-  .fin-tekst > * { opacity: 0; transform: translateY(10px); transition: opacity 1.8s ease, transform 1.8s cubic-bezier(.2,.7,.2,1); }
+  .fin-tekst > * { opacity: 0; transform: translateY(10px); transition: opacity 1.3s ease, transform 1.3s cubic-bezier(.2,.7,.2,1); }
   .finale.tekst1 .fin-liefde, .finale.tekst2 .fin-ouders, .finale.tekst3 .fin-trots, .finale.tekst4 .fin-knoppen { opacity: 1; transform: none; }
   .fin-liefde {
     margin: 0; font-family: var(--script); font-weight: 400; line-height: 1.15;
@@ -702,15 +702,22 @@
     pc.classList.add('scene');
     pcTimers.push(setTimeout(() => pc.classList.add('speel'), rustig ? 0 : 1300));
     // na de boodschap (laatste regel staat er na ~12s) rustig door naar het hart
-    pcTimers.push(setTimeout(startFinale, rustig ? 9000 : 1300 + 16000));
+    pcTimers.push(setTimeout(startFinale, rustig ? 9000 : 1300 + 12500));
   }
-  audio.addEventListener('ended', () => {
+  // Het nummer klinkt de laatste ~2 seconden al uit: de eindanimatie begint daar al.
+  let eindeGestart = false;
+  function startEinde() {
+    if (eindeGestart) return; eindeGestart = true;
     pc.setAttribute('aria-hidden', 'false');
     pc.classList.add('open');
     if (rustig) { startScene(); return; }
-    pcTimers.push(setTimeout(() => pc.classList.add('rollen'), 1400));
-    pcTimers.push(setTimeout(startScene, 1400 + 11000));
+    pcTimers.push(setTimeout(() => pc.classList.add('rollen'), 600));
+    pcTimers.push(setTimeout(startScene, 600 + 11000));
+  }
+  audio.addEventListener('timeupdate', () => {
+    if (audio.duration && !audio.paused && audio.duration - audio.currentTime < 2) startEinde();
   });
+  audio.addEventListener('ended', startEinde);
   pc.addEventListener('click', e => {
     if (e.target.closest('button')) return;
     if (pc.classList.contains('rollen') && !pc.classList.contains('scene')) startScene();
@@ -726,7 +733,7 @@
     fin.setAttribute('aria-hidden', 'false');
     fin.classList.add('open');
     hart.start();
-    const t = rustig ? [300, 900, 1500, 2100] : [5600, 7400, 9000, 10800];
+    const t = rustig ? [300, 900, 1500, 2100] : [3500, 4500, 5400, 6400];
     ['tekst1', 'tekst2', 'tekst3', 'tekst4'].forEach((k, i) => finTimers.push(setTimeout(() => fin.classList.add(k), t[i])));
     finTimers.push(setTimeout(() => {
       pc.classList.remove('open', 'rollen', 'scene', 'speel'); pc.setAttribute('aria-hidden', 'true');
@@ -734,6 +741,7 @@
   }
   function sluitPc() {
     pcTimers.forEach(clearTimeout); pcTimers = [];
+    eindeGestart = false;
     finTimers.forEach(clearTimeout); finTimers = [];
     pc.classList.remove('open', 'rollen', 'scene', 'speel');
     pc.setAttribute('aria-hidden', 'true');
@@ -783,7 +791,7 @@
         // start vanaf een willekeurige rand
         const hoek = Math.random() * Math.PI * 2, afst = Math.hypot(W, H) * (.55 + Math.random() * .2);
         deel.push({ tx, ty, rand, sx: Math.cos(hoek) * afst, sy: Math.sin(hoek) * afst,
-          vertraging: Math.random() * 1.4, duur: 2.6 + Math.random() * .9,
+          vertraging: Math.random() * .9, duur: 1.8 + Math.random() * .6,
           kromming: (Math.random() - .5) * .5, maat: rand ? 7 + Math.random() * 7 : 5 + Math.random() * 6,
           fase: Math.random() * Math.PI * 2 });
       }
@@ -800,10 +808,10 @@
       h.clearRect(0, 0, W, H);
 
       // hartslag: lub-dub, rustig tempo
-      const p = ((t - 5) % 1.5 + 1.5) % 1.5 / 1.5;
-      const slag = rustig || t < 5 ? 0 : bult(p, .08, .07) * .045 + bult(p, .27, .07) * .028;
+      const p = ((t - 3.4) % 1.5 + 1.5) % 1.5 / 1.5;
+      const slag = rustig || t < 3.4 ? 0 : bult(p, .08, .07) * .045 + bult(p, .27, .07) * .028;
       const s = schaal * (1 + slag);
-      const vulling = rustig ? 1 : Math.min(1, Math.max(0, (t - 3.4) / 1.8));
+      const vulling = rustig ? 1 : Math.min(1, Math.max(0, (t - 2.3) / 1.2));
 
       // warme gloed achter het hart
       const gl = h.createRadialGradient(cx0, cy0, 0, cx0, cy0, s * 2.2);
