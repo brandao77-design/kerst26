@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR-codes Kerst 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  body { font-family:Georgia, serif; margin:0; padding:16px; background:#fff; color:#111; }
+  h1 { font-size:1.4rem; }
+  .raster { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:16px; }
+  .kaartje { border:1px dashed #999; padding:16px; text-align:center; break-inside:avoid; }
+  .kaartje .qr { display:flex; justify-content:center; margin:8px 0; }
+  .kaartje small { word-break:break-all; color:#666; }
+  @media print { .geen-print { display:none; } }
+</style>
+</head>
+<body>
+<h1 class="geen-print">QR-codes — druk af met Ctrl+P</h1>
+<div class="raster" id="raster"></div>
+<script>
+  const basis = location.href.replace(/qr\.html.*$/, '');
+  fetch('songs.json').then(r => r.json()).then(lijst => {
+    const raster = document.getElementById('raster');
+    lijst.forEach(nr => {
+      const url = basis + '?n=' + encodeURIComponent(nr.id);
+      const div = document.createElement('div');
+      div.className = 'kaartje';
+      div.innerHTML = '<strong></strong><div class="qr"></div><small></small>';
+      div.querySelector('strong').textContent = nr.titel;
+      div.querySelector('small').textContent = url;
+      raster.appendChild(div);
+      new QRCode(div.querySelector('.qr'), { text:url, width:160, height:160, correctLevel:QRCode.CorrectLevel.M });
+    });
+  });
+</script>
+</body>
+</html>

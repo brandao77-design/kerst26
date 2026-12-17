@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kerst 2026</title>
+<style>
+  :root { --rood:#b3202a; --groen:#1d5c3a; --goud:#e8c35a; --tekst:#fff; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    font-family:Georgia, "Times New Roman", serif; color:var(--tekst); text-align:center;
+    background:radial-gradient(circle at 50% 20%, #2a7a50, var(--groen) 60%, #0f3322);
+    padding:16px; overflow-x:hidden;
+  }
+  .kaart { max-width:420px; width:100%; }
+  .ster { font-size:56px; color:var(--goud); line-height:1; }
+  h1 { font-size:2rem; margin:.4em 0 .2em; }
+  p.tekst { font-size:1.15rem; opacity:.9; margin:0 0 1.6em; white-space:pre-line; }
+  button.speel {
+    width:120px; height:120px; border-radius:50%; border:4px solid var(--goud);
+    background:var(--rood); color:#fff; font-size:48px; cursor:pointer;
+    box-shadow:0 6px 24px rgba(0,0,0,.35);
+  }
+  button.speel:active { transform:scale(.96); }
+  audio { width:100%; margin-top:1.6em; }
+  .sneeuw { position:fixed; top:-10px; color:#fff; opacity:.8; pointer-events:none; animation:val linear infinite; }
+  @keyframes val { to { transform:translateY(110vh); } }
+</style>
+</head>
+<body>
+<main class="kaart">
+  <div class="ster">★</div>
+  <h1 id="titel">Fijne kerstdagen</h1>
+  <p class="tekst" id="tekst">Scan een QR-code om een nummer te beluisteren.</p>
+  <button class="speel" id="speel" hidden aria-label="Afspelen">▶</button>
+  <audio id="audio" controls hidden preload="auto"></audio>
+</main>
+<script>
+  // Sneeuw
+  for (let i = 0; i < 25; i++) {
+    const s = document.createElement('div');
+    s.className = 'sneeuw'; s.textContent = '❄';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.fontSize = (8 + Math.random() * 14) + 'px';
+    s.style.animationDuration = (6 + Math.random() * 8) + 's';
+    s.style.animationDelay = (-Math.random() * 10) + 's';
+    document.body.appendChild(s);
+  }
+
+  const id = new URLSearchParams(location.search).get('n');
+  if (id) {
+    fetch('songs.json').then(r => r.json()).then(lijst => {
+      const nr = lijst.find(x => x.id === id);
+      if (!nr) { document.getElementById('tekst').textContent = 'Dit nummer bestaat niet (meer).'; return; }
+      document.title = nr.titel + ' – Kerst 2026';
+      document.getElementById('titel').textContent = nr.titel;
+      document.getElementById('tekst').textContent = nr.tekst || '';
+      const audio = document.getElementById('audio');
+      const knop = document.getElementById('speel');
+      audio.src = nr.bestand;
+      knop.hidden = false; audio.hidden = false;
+      knop.onclick = () => audio.paused ? audio.play() : audio.pause();
+      audio.onplay = () => knop.textContent = '❚❚';
+      audio.onpause = () => knop.textContent = '▶';
+      audio.play().catch(() => {}); // telefoons blokkeren vaak autoplay; dan via de knop
+    });
+  }
+</script>
+</body>
+</html>
