@@ -8,7 +8,7 @@
 <meta name="description" content="Kerst 2026 · Special Edition. Every hero has a story. This is yours.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Great+Vibes&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --zwart: #050605;
@@ -26,6 +26,7 @@
     --display: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
     --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --serif: "Instrument Serif", Georgia, serif;
+    --script: "Great Vibes", "Snell Roundhand", cursive;
     --energie: 0; /* 0..1, gestuurd door de muziek */
     --leven: 0;   /* 0..1, achtergrond komt tot leven tijdens afspelen */
   }
@@ -344,7 +345,7 @@
   .postcredit {
     position: fixed; inset: 0; z-index: 45; background: #000; overflow-y: auto;
     display: flex; align-items: center; justify-content: center;
-    opacity: 0; visibility: hidden; transition: opacity 1.4s ease, visibility 1.4s;
+    opacity: 0; visibility: hidden; transition: opacity 2.6s ease, visibility 2.6s;
   }
   .postcredit.open { opacity: 1; visibility: visible; }
   .postcredit::before {
@@ -377,7 +378,6 @@
   .postcredit.speel .pc-inhoud > :nth-child(3) { transition-delay: 5.4s; }
   .postcredit.speel .pc-inhoud > :nth-child(4) { transition-delay: 7.6s; }
   .postcredit.speel .pc-inhoud > :nth-child(5) { transition-delay: 9.6s; }
-  .postcredit.speel .pc-inhoud > :nth-child(6) { transition-delay: 11s; }
   .omt {
     font-family: var(--display); font-size: clamp(2.8rem, 14vw, 4.6rem); letter-spacing: .06em; line-height: .9; margin: 0; padding-left: .06em;
     background: linear-gradient(180deg, #fff, var(--goud-licht) 50%, var(--goud));
@@ -396,6 +396,39 @@
   }
   .knop-tekst:hover { color: var(--tekst); border-color: rgba(217,191,140,.4); }
 
+  /* =========================================================
+     FINALE — gouden hart
+     ========================================================= */
+  .finale {
+    position: fixed; inset: 0; z-index: 47; background: #000; overflow: hidden;
+    opacity: 0; visibility: hidden; transition: opacity 1.8s ease, visibility 1.8s;
+  }
+  .finale.open { opacity: 1; visibility: visible; }
+  #hart { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .fin-tekst {
+    position: absolute; left: 0; right: 0; top: var(--tekst-top, 62%);
+    padding: 0 20px max(24px, env(safe-area-inset-bottom)); text-align: center;
+  }
+  .fin-tekst > * { opacity: 0; transform: translateY(10px); transition: opacity 1.8s ease, transform 1.8s cubic-bezier(.2,.7,.2,1); }
+  .finale.tekst1 .fin-liefde, .finale.tekst2 .fin-ouders, .finale.tekst3 .fin-trots, .finale.tekst4 .fin-knoppen { opacity: 1; transform: none; }
+  .fin-liefde {
+    margin: 0; font-family: var(--script); font-weight: 400; line-height: 1.15;
+    font-size: clamp(2.7rem, 13vw, 4.6rem); padding: 0 .1em;
+    background: linear-gradient(180deg, #fff3da 0%, #e9d3a3 45%, #c9a96b 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 18px rgba(230,207,159,.35));
+  }
+  .fin-ouders {
+    margin: 10px 0 0; font-size: .78rem; font-weight: 600; letter-spacing: .34em; text-indent: .34em;
+    color: var(--goud);
+  }
+  .fin-trots {
+    margin: 22px 0 0; font-family: var(--serif); font-style: italic; font-size: 1.22rem; line-height: 1.4;
+    color: #eadbbd;
+  }
+  .fin-trots span { display: block; }
+  .fin-knoppen { margin-top: 30px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
   @media (min-width: 700px) {
     main { padding-top: 56px; }
     .speler { padding: 26px 28px 24px; }
@@ -411,6 +444,7 @@
     .lichtjes i { animation: none; }
     body { transition: none; }
     .postcredit .balk { transition: none; }
+    .fin-tekst > * { transform: none; transition: opacity 1s ease; }
     .postcredit.speel .pc-inhoud > :nth-child(n) { transition-delay: 0s; }
   }
 </style>
@@ -539,7 +573,17 @@
     <p class="pc-cadeau">Er liggen dit jaar nog wat extra cadeautjes onder de boom…</p>
     <p class="pc-trots">We zijn ontzettend trots op jullie!</p>
     <p class="pc-groet">Veel liefs,<strong>Papa &amp; Mama ❤️</strong></p>
-    <div class="pc-knoppen">
+  </div>
+</section>
+
+<!-- Finale: gouden lichtjes vormen een hart -->
+<section class="finale" id="finale" aria-hidden="true">
+  <canvas id="hart" aria-hidden="true"></canvas>
+  <div class="fin-tekst" aria-live="polite">
+    <p class="fin-liefde">Love you forever.</p>
+    <p class="fin-ouders">MAMA &amp; PAPA</p>
+    <p class="fin-trots"><span>Forever our kids.</span><span>Forever our pride.</span></p>
+    <div class="fin-knoppen">
       <button class="knop-tekst" id="opnieuw">NOG EEN KEER</button>
       <button class="knop-tekst" id="sluit">SLUITEN</button>
     </div>
@@ -657,7 +701,8 @@
     pcTimers.forEach(clearTimeout); pcTimers = [];
     pc.classList.add('scene');
     pcTimers.push(setTimeout(() => pc.classList.add('speel'), rustig ? 0 : 1300));
-    pcTimers.push(setTimeout(() => $('sluit').focus({ preventScroll: true }), rustig ? 100 : 12800));
+    // na de boodschap (laatste regel staat er na ~12s) rustig door naar het hart
+    pcTimers.push(setTimeout(startFinale, rustig ? 9000 : 1300 + 16000));
   }
   audio.addEventListener('ended', () => {
     pc.setAttribute('aria-hidden', 'false');
@@ -667,15 +712,160 @@
     pcTimers.push(setTimeout(startScene, 1400 + 11000));
   });
   pc.addEventListener('click', e => {
-    if (pc.classList.contains('rollen') && !pc.classList.contains('scene') && !e.target.closest('button')) startScene();
+    if (e.target.closest('button')) return;
+    if (pc.classList.contains('rollen') && !pc.classList.contains('scene')) startScene();
+    else if (pc.classList.contains('speel')) startFinale();
   });
+
+  /* ---------- Finale: hart ---------- */
+  const fin = $('finale');
+  let finTimers = [], finActief = false;
+  function startFinale() {
+    if (finActief) return; finActief = true;
+    pcTimers.forEach(clearTimeout); pcTimers = [];
+    fin.setAttribute('aria-hidden', 'false');
+    fin.classList.add('open');
+    hart.start();
+    const t = rustig ? [300, 900, 1500, 2100] : [5600, 7400, 9000, 10800];
+    ['tekst1', 'tekst2', 'tekst3', 'tekst4'].forEach((k, i) => finTimers.push(setTimeout(() => fin.classList.add(k), t[i])));
+    finTimers.push(setTimeout(() => {
+      pc.classList.remove('open', 'rollen', 'scene', 'speel'); pc.setAttribute('aria-hidden', 'true');
+    }, t[3] + 200));
+  }
   function sluitPc() {
     pcTimers.forEach(clearTimeout); pcTimers = [];
+    finTimers.forEach(clearTimeout); finTimers = [];
     pc.classList.remove('open', 'rollen', 'scene', 'speel');
     pc.setAttribute('aria-hidden', 'true');
+    fin.classList.remove('open', 'tekst1', 'tekst2', 'tekst3', 'tekst4');
+    fin.setAttribute('aria-hidden', 'true');
+    finActief = false;
+    setTimeout(() => { if (!finActief) hart.stop(); }, 1900);
   }
   $('sluit').addEventListener('click', sluitPc);
   $('opnieuw').addEventListener('click', () => { sluitPc(); audio.currentTime = 0; speel(); });
+
+  /* ---------- Hart van gouden lichtdeeltjes ---------- */
+  const hart = (() => {
+    const cv = $('hart'), h = cv.getContext('2d');
+    let W, H, dpr, cx0, cy0, schaal, deel = [], sfeer = [], start = 0, loopt = false, raf;
+    // voorgerenderde gloeiende stip (snel op mobiel; geen shadowBlur per deeltje)
+    const stip = document.createElement('canvas'); stip.width = stip.height = 32;
+    (() => { const g = stip.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+      r.addColorStop(0, 'rgba(255,246,222,1)'); r.addColorStop(.25, 'rgba(243,226,189,.85)');
+      r.addColorStop(.6, 'rgba(217,191,140,.25)'); r.addColorStop(1, 'rgba(217,191,140,0)');
+      g.fillStyle = r; g.fillRect(0, 0, 32, 32); })();
+
+    // hartvorm (klassieke formule), genormaliseerd naar ongeveer -1..1
+    const punt = t => [16 * Math.sin(t) ** 3 / 17, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17];
+    function hartPad(s) {
+      const p = new Path2D();
+      for (let i = 0; i <= 120; i++) { const [x, y] = punt(i / 120 * Math.PI * 2); i ? p.lineTo(cx0 + x * s, cy0 + y * s) : p.moveTo(cx0 + x * s, cy0 + y * s); }
+      p.closePath(); return p;
+    }
+    const binnen = (x, y) => { const X = x * 1.12, Y = -y * 1.12 + .12; return (X * X + Y * Y - 1) ** 3 - X * X * Y ** 3 <= 0; };
+
+    function maat() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = innerWidth; H = innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr; h.setTransform(dpr, 0, 0, dpr, 0, 0);
+      schaal = Math.min(W * .34, H * .2);
+      cx0 = W / 2; cy0 = H * .33;
+      fin.style.setProperty('--tekst-top', (cy0 + schaal * 1.05 + 34) + 'px');
+    }
+    function maakDeeltjes() {
+      deel = [];
+      const n = W < 500 ? 230 : 320;
+      for (let i = 0; i < n; i++) {
+        let tx, ty, rand = i < n * .55;
+        if (rand) { [tx, ty] = punt(Math.random() * Math.PI * 2); }
+        else { do { tx = Math.random() * 2 - 1; ty = Math.random() * 2 - 1; } while (!binnen(tx, ty)); }
+        // start vanaf een willekeurige rand
+        const hoek = Math.random() * Math.PI * 2, afst = Math.hypot(W, H) * (.55 + Math.random() * .2);
+        deel.push({ tx, ty, rand, sx: Math.cos(hoek) * afst, sy: Math.sin(hoek) * afst,
+          vertraging: Math.random() * 1.4, duur: 2.6 + Math.random() * .9,
+          kromming: (Math.random() - .5) * .5, maat: rand ? 7 + Math.random() * 7 : 5 + Math.random() * 6,
+          fase: Math.random() * Math.PI * 2 });
+      }
+      sfeer = [];
+      for (let i = 0; i < 46; i++) sfeer.push({ x: Math.random() * W, y: Math.random() * H, sneeuw: i < 26,
+        v: .12 + Math.random() * .25, r: .6 + Math.random() * 1.4, fase: Math.random() * 6.28, a: .25 + Math.random() * .4 });
+    }
+    const ease = x => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+    const bult = (p, c, w) => Math.exp(-(((p - c) / w) ** 2));
+
+    function frame() {
+      const nu = performance.now();
+      const t = rustig ? 99 : (nu - start) / 1000;
+      h.clearRect(0, 0, W, H);
+
+      // hartslag: lub-dub, rustig tempo
+      const p = ((t - 5) % 1.5 + 1.5) % 1.5 / 1.5;
+      const slag = rustig || t < 5 ? 0 : bult(p, .08, .07) * .045 + bult(p, .27, .07) * .028;
+      const s = schaal * (1 + slag);
+      const vulling = rustig ? 1 : Math.min(1, Math.max(0, (t - 3.4) / 1.8));
+
+      // warme gloed achter het hart
+      const gl = h.createRadialGradient(cx0, cy0, 0, cx0, cy0, s * 2.2);
+      gl.addColorStop(0, `rgba(163,36,58,${.32 * vulling * (1 + slag * 6)})`);
+      gl.addColorStop(.45, `rgba(217,191,140,${.07 * vulling})`);
+      gl.addColorStop(1, 'rgba(0,0,0,0)');
+      h.fillStyle = gl; h.fillRect(0, 0, W, H);
+
+      // sneeuw en zwevende gouden lichtjes
+      for (const d of sfeer) {
+        if (!rustig) { d.y += d.sneeuw ? d.v : -d.v * .4; d.x += Math.sin(nu / 2600 + d.fase) * .15;
+          if (d.y > H + 4) d.y = -4; if (d.y < -4) d.y = H + 4; }
+        if (d.sneeuw) { h.fillStyle = `rgba(243,239,231,${d.a * .7})`; h.beginPath(); h.arc(d.x, d.y, d.r, 0, 6.28); h.fill(); }
+        else { h.globalAlpha = d.a * (.6 + .4 * Math.sin(nu / 900 + d.fase)); h.drawImage(stip, d.x - 7, d.y - 7, 14, 14); h.globalAlpha = 1; }
+      }
+
+      // het hart zelf
+      if (vulling > 0) {
+        const pad = hartPad(s);
+        const vg = h.createRadialGradient(cx0 - s * .25, cy0 - s * .3, s * .1, cx0, cy0, s * 1.3);
+        vg.addColorStop(0, '#8f2034'); vg.addColorStop(.55, '#5e0f1e'); vg.addColorStop(1, '#2a050b');
+        h.globalAlpha = vulling; h.fillStyle = vg; h.fill(pad);
+        // gouden rand met gloed
+        h.save(); h.shadowColor = 'rgba(243,226,189,.8)'; h.shadowBlur = 16 + slag * 160;
+        const rg = h.createLinearGradient(cx0, cy0 - s, cx0, cy0 + s);
+        rg.addColorStop(0, '#f6e7c6'); rg.addColorStop(.5, '#d9bf8c'); rg.addColorStop(1, '#a5874f');
+        h.strokeStyle = rg; h.lineWidth = 1.6; h.stroke(pad); h.restore();
+        // zachte lichtvlek bovenop (diepte)
+        const lv = h.createRadialGradient(cx0 - s * .38, cy0 - s * .42, 0, cx0 - s * .38, cy0 - s * .42, s * .5);
+        lv.addColorStop(0, 'rgba(255,225,205,.14)'); lv.addColorStop(1, 'rgba(255,220,200,0)');
+        h.save(); h.clip(pad); h.fillStyle = lv; h.fillRect(0, 0, W, H); h.restore();
+        h.globalAlpha = 1;
+      }
+
+      // lichtdeeltjes die naar het hart vliegen
+      for (const d of deel) {
+        let x, y, a;
+        const doelX = cx0 + d.tx * s, doelY = cy0 + d.ty * s;
+        const k = rustig ? 1 : Math.min(1, Math.max(0, (t - .3 - d.vertraging) / d.duur));
+        if (k < 1) {
+          const e = ease(k), bx = cx0 + d.sx, by = cy0 + d.sy;
+          x = bx + (doelX - bx) * e; y = by + (doelY - by) * e;
+          const z = Math.sin(e * Math.PI) * d.kromming * schaal * 2;    // zachte boog
+          x += -(doelY - by) / 1000 * z; y += (doelX - bx) / 1000 * z;
+          a = Math.min(1, k * 4);
+        } else {
+          x = doelX; y = doelY;
+          // binnenste deeltjes lossen op in het hart; randdeeltjes blijven fonkelen
+          a = d.rand ? .55 + .45 * Math.sin(nu / 700 + d.fase) : Math.max(0, 1 - vulling * 1.1);
+        }
+        if (a <= 0) continue;
+        const m = d.maat * (d.rand && k >= 1 ? .8 : 1);
+        h.globalAlpha = a; h.drawImage(stip, x - m / 2, y - m / 2, m, m);
+      }
+      h.globalAlpha = 1;
+      if (loopt && !rustig) raf = requestAnimationFrame(frame);
+    }
+    function start_() { maat(); maakDeeltjes(); start = performance.now(); loopt = true; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+    function stop_() { loopt = false; cancelAnimationFrame(raf); }
+    addEventListener('resize', () => { if (loopt) { maat(); if (rustig) frame(performance.now()); } });
+    return { start: start_, stop: stop_ };
+  })();
 
   /* ---------- Kerstlichtjes langs de randen ---------- */
   (() => {
