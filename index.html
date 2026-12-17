@@ -138,7 +138,7 @@
   .intro {
     position: fixed; inset: 0; z-index: 40; background: #000;
     display: grid; place-items: center; overflow: hidden; cursor: pointer;
-    transition: opacity 1.1s ease, visibility 1.1s;
+    transition: opacity 1.8s ease, visibility 1.8s;
   }
   .intro.weg { opacity: 0; visibility: hidden; }
   .intro .panelen { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 3px; opacity: 0; }
@@ -151,34 +151,46 @@
   .intro .panelen i:nth-child(4n) { background: radial-gradient(circle, rgba(0,0,0,.3) 1px, transparent 1.5px) 0 0/6px 6px, linear-gradient(135deg, var(--goud-licht), var(--goud-donker)); }
   .intro.speel .panelen { animation: flits 1.5s steps(1) .5s forwards; }
   @keyframes flits {
-    0% { opacity: .9; transform: scale(1.25); } 12% { opacity: .75; transform: scale(1.18) translateX(-4%); }
-    24% { opacity: .9; transform: scale(1.12) translateX(3%); } 36% { opacity: .7; transform: scale(1.08); }
-    48% { opacity: .85; transform: scale(1.04) translateY(-2%); } 60% { opacity: .55; transform: scale(1.02); }
-    72% { opacity: .35; transform: none; } 84% { opacity: .15; } 100% { opacity: 0; }
+    0% { opacity: .6; transform: scale(1.25); } 12% { opacity: .5; transform: scale(1.18) translateX(-4%); }
+    24% { opacity: .6; transform: scale(1.12) translateX(3%); } 36% { opacity: .45; transform: scale(1.08); }
+    48% { opacity: .55; transform: scale(1.04) translateY(-2%); } 60% { opacity: .35; transform: scale(1.02); }
+    72% { opacity: .2; transform: none; } 84% { opacity: .08; } 100% { opacity: 0; }
   }
+  .intro .titels {
+    position: relative; text-align: center; padding: 0 16px;
+    transition: opacity 1.4s ease, transform 1.4s ease;
+  }
+  .intro.uit .titels { opacity: 0; transform: translateY(-6px); }
+  .intro .regel {
+    margin: 0; font-family: var(--serif); font-weight: 400; white-space: nowrap;
+    font-size: clamp(1.65rem, 7.4vw, 3.1rem); line-height: 1.2; letter-spacing: .005em;
+    color: #f2e7d3;
+    opacity: 0; transform: translateY(10px); filter: blur(6px);
+  }
+  .intro .r2 { margin-top: .4em; }
+  .intro .r3 {
+    margin-top: .85em; font-style: italic; font-size: clamp(1.95rem, 8.5vw, 3.7rem);
+    background: linear-gradient(100deg, #dcc08a 0%, #e6cf9f 38%, #fff6e2 50%, #e6cf9f 62%, #dcc08a 100%);
+    background-size: 260% 100%; background-position: 100% 0;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: blur(6px) drop-shadow(0 0 0 rgba(230,207,159,0));
+  }
+  .intro.speel .r1 { animation: regel-in 1.6s cubic-bezier(.2,.7,.2,1) 1.9s forwards; }
+  .intro.speel .r2 { animation: regel-in 1.6s cubic-bezier(.2,.7,.2,1) 3.1s forwards; }
+  .intro.speel .r3 { animation: r3-in 2s cubic-bezier(.2,.7,.2,1) 4.5s forwards, glans 2.8s ease-in-out 5.4s forwards; }
+  @keyframes regel-in { to { opacity: 1; transform: none; filter: blur(0); } }
+  @keyframes r3-in { to { opacity: 1; transform: none; filter: blur(0) drop-shadow(0 0 16px rgba(230,207,159,.38)); } }
+  @keyframes glans { to { background-position: 0 0; } }
+
+  /* gouden lichtlijn onder de laatste regel */
   .intro .straal {
-    position: absolute; left: -60%; top: 50%; width: 220%; height: 2px; margin-top: -1px;
-    background: linear-gradient(90deg, transparent, var(--goud-licht) 45%, #fff 50%, var(--goud-licht) 55%, transparent);
-    box-shadow: 0 0 30px 6px rgba(243,226,189,.55), 0 0 80px 20px rgba(163,36,58,.35);
+    width: 78%; height: 1px; margin: 30px auto 0;
+    background: linear-gradient(90deg, transparent, rgba(217,191,140,.9) 25%, #fff3d6 50%, rgba(217,191,140,.9) 75%, transparent);
+    box-shadow: 0 0 16px 2px rgba(243,226,189,.35), 0 0 40px 6px rgba(163,36,58,.18);
     transform: scaleX(0); opacity: 0;
   }
-  .intro.speel .straal { animation: straal 1.6s cubic-bezier(.7,0,.2,1) 1.9s forwards; }
-  @keyframes straal { 0% { transform: scaleX(0); opacity: 0; } 30% { opacity: 1; } 70% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
-  .intro .titels { position: relative; text-align: center; padding: 0 16px; }
-  .intro .presents {
-    font-size: .72rem; letter-spacing: .4em; text-indent: .4em; line-height: 2; color: var(--tekst-zacht); font-weight: 600;
-    opacity: 0; margin: 26px 0 0;
-  }
-  .intro.speel .presents { animation: fade 1.2s ease 3.8s forwards; }
-  .intro .naam {
-    font-family: var(--display); font-size: clamp(2.4rem, 11vw, 4.6rem); line-height: 1; letter-spacing: .03em; text-transform: uppercase;
-    margin: 0; padding-top: .18em; opacity: 0; transform: scale(1.35); filter: blur(12px);
-    background: linear-gradient(180deg, #fff 0%, var(--goud-licht) 45%, var(--goud) 70%, var(--goud-donker) 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .intro .naam span { display: block; }
-  .intro.speel .naam { animation: naam 1.8s cubic-bezier(.2,.7,.1,1) 2.2s forwards; }
-  @keyframes naam { to { opacity: 1; transform: scale(1); filter: blur(0); } }
+  .intro.speel .straal { animation: lijn 1.8s cubic-bezier(.6,0,.2,1) 5.6s forwards; }
+  @keyframes lijn { 0% { transform: scaleX(0); opacity: 0; } 35% { opacity: 1; } 100% { transform: scaleX(1); opacity: .85; } }
   @keyframes fade { to { opacity: 1; } }
   .intro .overslaan {
     position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 0; right: 0;
@@ -428,10 +440,11 @@
 <!-- Openingstitels -->
 <div class="intro" id="intro" role="presentation">
   <div class="panelen"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="straal"></div>
   <div class="titels">
-    <p class="naam"><span>Two journeys.</span><span>Two dreams.</span><span>One proud family.</span></p>
-    <p class="presents">A CHRISTMAS SPECIAL<br>BY PAPA &amp; MAMA</p>
+    <p class="regel r1">Two different paths.</p>
+    <p class="regel r2">Two incredible stories.</p>
+    <p class="regel r3">Forever your biggest fans.</p>
+    <div class="straal"></div>
   </div>
   <p class="overslaan">TIK OM DOOR TE GAAN</p>
 </div>
@@ -539,16 +552,19 @@
   let introKlaar = false;
   function eindIntro() {
     if (introKlaar) return; introKlaar = true;
-    intro.classList.add('weg');
-    document.body.classList.remove('intro-loopt');
-    app.classList.add('klaar');
-    setTimeout(() => intro.remove(), 1200);
+    intro.classList.add('uit');                       // tekst verdwijnt langzaam
+    setTimeout(() => {
+      intro.classList.add('weg');                     // zwart vervaagt naar het hoofdscherm
+      document.body.classList.remove('intro-loopt');
+      setTimeout(() => app.classList.add('klaar'), 350);
+      setTimeout(() => intro.remove(), 2000);
+    }, 1000);
   }
   if (rustig) { intro.remove(); introKlaar = true; document.body.classList.remove('intro-loopt'); app.classList.add('klaar'); }
   else {
     requestAnimationFrame(() => intro.classList.add('speel'));
     intro.addEventListener('click', eindIntro);
-    setTimeout(eindIntro, 7400);
+    setTimeout(eindIntro, 9400);  // tekst staat ruim 2 seconden volledig in beeld
   }
 
   /* ---------- Nummer laden ---------- */
