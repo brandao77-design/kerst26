@@ -2,70 +2,660 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kerst 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050605">
+<title>Trots op jullie — Zoë &amp; Jesse</title>
+<meta name="description" content="Kerst 2026 · Special Edition. Every hero has a story. This is yours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --rood:#b3202a; --groen:#1d5c3a; --goud:#e8c35a; --tekst:#fff; }
-  * { box-sizing:border-box; }
-  body {
-    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
-    font-family:Georgia, "Times New Roman", serif; color:var(--tekst); text-align:center;
-    background:radial-gradient(circle at 50% 20%, #2a7a50, var(--groen) 60%, #0f3322);
-    padding:16px; overflow-x:hidden;
-  }
-  .kaart { max-width:420px; width:100%; }
-  .ster { font-size:56px; color:var(--goud); line-height:1; }
-  h1 { font-size:2rem; margin:.4em 0 .2em; }
-  p.tekst { font-size:1.15rem; opacity:.9; margin:0 0 1.6em; white-space:pre-line; }
-  button.speel {
-    width:120px; height:120px; border-radius:50%; border:4px solid var(--goud);
-    background:var(--rood); color:#fff; font-size:48px; cursor:pointer;
-    box-shadow:0 6px 24px rgba(0,0,0,.35);
-  }
-  button.speel:active { transform:scale(.96); }
-  audio { width:100%; margin-top:1.6em; }
-  .sneeuw { position:fixed; top:-10px; color:#fff; opacity:.8; pointer-events:none; animation:val linear infinite; }
-  @keyframes val { to { transform:translateY(110vh); } }
-</style>
-</head>
-<body>
-<main class="kaart">
-  <div class="ster">★</div>
-  <h1 id="titel">Fijne kerstdagen</h1>
-  <p class="tekst" id="tekst">Scan een QR-code om een nummer te beluisteren.</p>
-  <button class="speel" id="speel" hidden aria-label="Afspelen">▶</button>
-  <audio id="audio" controls hidden preload="auto"></audio>
-</main>
-<script>
-  // Sneeuw
-  for (let i = 0; i < 25; i++) {
-    const s = document.createElement('div');
-    s.className = 'sneeuw'; s.textContent = '❄';
-    s.style.left = Math.random() * 100 + 'vw';
-    s.style.fontSize = (8 + Math.random() * 14) + 'px';
-    s.style.animationDuration = (6 + Math.random() * 8) + 's';
-    s.style.animationDelay = (-Math.random() * 10) + 's';
-    document.body.appendChild(s);
+  :root {
+    --zwart: #050605;
+    --smaragd: #0f4a38;
+    --smaragd-licht: #1d7a5c;
+    --bordeaux: #6e1423;
+    --bordeaux-licht: #a3243a;
+    --goud: #d9bf8c;
+    --goud-licht: #f3e2bd;
+    --goud-donker: #a5874f;
+    --tekst: #f3efe7;
+    --tekst-zacht: rgba(243, 239, 231, .64);
+    --tekst-stil: rgba(243, 239, 231, .38);
+    --lijn: rgba(217, 191, 140, .18);
+    --display: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --serif: "Instrument Serif", Georgia, serif;
+    --energie: 0; /* 0..1, gestuurd door de muziek */
   }
 
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--zwart); }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh; overflow-x: hidden;
+    background: var(--zwart); color: var(--tekst);
+    font-family: var(--sans); -webkit-font-smoothing: antialiased;
+  }
+  body.intro-loopt { overflow: hidden; }
+
+  /* =========================================================
+     ACHTERGROND — stadion bij avond, filmisch belicht
+     ========================================================= */
+  .decor { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+
+  /* kleur-ambient: smaragd boven, bordeaux onder */
+  .ambient {
+    position: absolute; inset: -20%;
+    background:
+      radial-gradient(60% 45% at 50% 8%, rgba(29,122,92,.40), transparent 70%),
+      radial-gradient(50% 40% at 85% 95%, rgba(110,20,35,.45), transparent 70%),
+      radial-gradient(45% 35% at 10% 90%, rgba(15,74,56,.35), transparent 70%);
+  }
+
+  /* lichtmasten: twee bundels vanuit de hoeken */
+  .mast {
+    position: absolute; top: -10vh; width: 70vmax; height: 130vh;
+    background: linear-gradient(180deg, rgba(243,226,189,.20), rgba(243,226,189,.05) 45%, transparent 75%);
+    clip-path: polygon(48% 0, 52% 0, 100% 100%, 0 100%);
+    filter: blur(18px); mix-blend-mode: screen;
+    opacity: calc(.55 + var(--energie) * .45);
+    transition: opacity .25s linear;
+  }
+  .mast.links { left: -38vmax; transform: rotate(-28deg); transform-origin: 50% 0; }
+  .mast.rechts { right: -38vmax; transform: rotate(28deg); transform-origin: 50% 0; }
+  .mast-bron {
+    position: absolute; top: -4px; width: 120px; height: 60px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255,246,222,.85), rgba(243,226,189,.25) 50%, transparent);
+    filter: blur(6px);
+  }
+  .mast-bron.links { left: -30px; } .mast-bron.rechts { right: -30px; }
+
+  /* voetbalveld, in perspectief, nauwelijks zichtbaar */
+  .veld {
+    position: absolute; left: 50%; bottom: -8vh; width: 180vmax; height: 90vh;
+    transform: translateX(-50%) perspective(600px) rotateX(62deg); transform-origin: 50% 100%;
+    opacity: .09;
+    -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 85%);
+            mask-image: linear-gradient(to top, #000 10%, transparent 85%);
+  }
+  .veld svg { width: 100%; height: 100%; display: block; }
+
+  /* comic-halftone: alleen rond de randen */
+  .halftone {
+    position: absolute; inset: 0; opacity: .07;
+    background-image: radial-gradient(circle, var(--goud) 1px, transparent 1.4px);
+    background-size: 7px 7px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, transparent 45%, #000 100%);
+            mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, transparent 45%, #000 100%);
+  }
+
+  .vignet { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 35%, rgba(0,0,0,.7) 100%); }
+
+  /* filmkorrel */
+  .korrel {
+    position: fixed; inset: -50%; z-index: 50; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: korrel .9s steps(6) infinite;
+  }
+  @keyframes korrel {
+    0% { transform: translate(0,0); } 20% { transform: translate(-3%,2%); } 40% { transform: translate(2%,-3%); }
+    60% { transform: translate(-2%,-1%); } 80% { transform: translate(3%,3%); } 100% { transform: translate(0,0); }
+  }
+
+  #deeltjes { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+  /* =========================================================
+     INTRO — openingstitels
+     ========================================================= */
+  .intro {
+    position: fixed; inset: 0; z-index: 40; background: #000;
+    display: grid; place-items: center; overflow: hidden; cursor: pointer;
+    transition: opacity 1.1s ease, visibility 1.1s;
+  }
+  .intro.weg { opacity: 0; visibility: hidden; }
+  .intro .panelen { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 3px; opacity: 0; }
+  .intro .panelen i {
+    background:
+      radial-gradient(circle, rgba(0,0,0,.35) 1px, transparent 1.5px) 0 0/6px 6px,
+      linear-gradient(135deg, var(--bordeaux-licht), var(--bordeaux) 60%, #2a0710);
+  }
+  .intro .panelen i:nth-child(3n) { background: radial-gradient(circle, rgba(0,0,0,.35) 1px, transparent 1.5px) 0 0/6px 6px, linear-gradient(135deg, var(--smaragd-licht), var(--smaragd)); }
+  .intro .panelen i:nth-child(4n) { background: radial-gradient(circle, rgba(0,0,0,.3) 1px, transparent 1.5px) 0 0/6px 6px, linear-gradient(135deg, var(--goud-licht), var(--goud-donker)); }
+  .intro.speel .panelen { animation: flits 1.5s steps(1) .5s forwards; }
+  @keyframes flits {
+    0% { opacity: .9; transform: scale(1.25); } 12% { opacity: .75; transform: scale(1.18) translateX(-4%); }
+    24% { opacity: .9; transform: scale(1.12) translateX(3%); } 36% { opacity: .7; transform: scale(1.08); }
+    48% { opacity: .85; transform: scale(1.04) translateY(-2%); } 60% { opacity: .55; transform: scale(1.02); }
+    72% { opacity: .35; transform: none; } 84% { opacity: .15; } 100% { opacity: 0; }
+  }
+  .intro .straal {
+    position: absolute; left: -60%; top: 50%; width: 220%; height: 2px; margin-top: -1px;
+    background: linear-gradient(90deg, transparent, var(--goud-licht) 45%, #fff 50%, var(--goud-licht) 55%, transparent);
+    box-shadow: 0 0 30px 6px rgba(243,226,189,.55), 0 0 80px 20px rgba(163,36,58,.35);
+    transform: scaleX(0); opacity: 0;
+  }
+  .intro.speel .straal { animation: straal 1.6s cubic-bezier(.7,0,.2,1) 1.9s forwards; }
+  @keyframes straal { 0% { transform: scaleX(0); opacity: 0; } 30% { opacity: 1; } 70% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+  .intro .titels { position: relative; text-align: center; padding: 0 16px; }
+  .intro .presents {
+    font-size: .68rem; letter-spacing: .5em; text-indent: .5em; color: var(--tekst-zacht); font-weight: 600;
+    opacity: 0; margin: 0 0 18px;
+  }
+  .intro.speel .presents { animation: fade 1s ease 2.2s forwards; }
+  .intro .naam {
+    font-family: var(--display); font-size: clamp(4rem, 22vw, 10rem); line-height: .85; letter-spacing: .02em;
+    margin: 0; padding-top: .18em; opacity: 0; transform: scale(1.35); filter: blur(12px);
+    background: linear-gradient(180deg, #fff 0%, var(--goud-licht) 45%, var(--goud) 70%, var(--goud-donker) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .intro.speel .naam { animation: naam 1.8s cubic-bezier(.2,.7,.1,1) 2.7s forwards; }
+  @keyframes naam { to { opacity: 1; transform: scale(1); filter: blur(0); } }
+  @keyframes fade { to { opacity: 1; } }
+  .intro .overslaan {
+    position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 0; right: 0;
+    margin: 0; text-align: center; font-size: .7rem; letter-spacing: .25em; text-indent: .25em; color: var(--tekst-stil); opacity: 0;
+  }
+  .intro.speel .overslaan { animation: fade .8s ease 1s forwards; }
+
+  /* =========================================================
+     HOOFDSCHERM
+     ========================================================= */
+  main {
+    position: relative; z-index: 2;
+    width: 100%; max-width: 480px; margin: 0 auto;
+    padding: max(52px, env(safe-area-inset-top)) 20px max(64px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .in { opacity: 0; transform: translateY(16px); }
+  .klaar .in { animation: in 1.3s cubic-bezier(.2,.7,.2,1) forwards; }
+  .klaar .in.d2 { animation-delay: .15s; } .klaar .in.d3 { animation-delay: .35s; }
+  .klaar .in.d4 { animation-delay: .6s; } .klaar .in.d5 { animation-delay: .85s; }
+  @keyframes in { to { opacity: 1; transform: none; } }
+
+  .boven { font-size: .68rem; font-weight: 600; letter-spacing: .36em; text-indent: .36em; color: var(--goud); margin: 0; white-space: nowrap; }
+  .boven .punt { color: var(--bordeaux-licht); margin: 0 .3em; }
+
+  h1 {
+    margin: 6px 0 0; padding-top: .18em; font-family: var(--display); font-weight: 400;
+    font-size: clamp(4.4rem, 24vw, 7.6rem); line-height: .82; letter-spacing: .015em;
+    background: linear-gradient(180deg, #ffffff 0%, #ece4d4 48%, #b9ad97 52%, #f3efe7 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 10px 30px rgba(0,0,0,.6));
+    position: relative;
+  }
+  h1 span { display: block; }
+  h1 .amp {
+    font-family: var(--serif); font-style: italic; font-size: .42em; line-height: 1.1; letter-spacing: 0;
+    background: linear-gradient(180deg, var(--goud-licht), var(--goud) 60%, var(--goud-donker));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .slogan {
+    margin: 26px 0 0; font-family: var(--serif); font-style: italic; font-size: 1.42rem; line-height: 1.25;
+    color: var(--goud-licht);
+  }
+  .slogan span { display: block; color: var(--tekst-zacht); }
+  .sub { margin: 18px 0 0; font-size: .92rem; color: var(--tekst-zacht); max-width: 22em; line-height: 1.55; }
+
+  /* =========================================================
+     SPELER
+     ========================================================= */
+  .speler {
+    width: 100%; margin-top: 44px; padding: 28px 22px 26px; position: relative;
+    border-radius: 26px; isolation: isolate;
+    background: linear-gradient(180deg, rgba(14,22,19,.82), rgba(8,10,9,.88));
+    border: 1px solid rgba(217,191,140,.14);
+    box-shadow: 0 40px 90px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .speler::before { /* gloed die meebeweegt met de muziek */
+    content: ""; position: absolute; inset: -18%; z-index: -1; pointer-events: none; border-radius: 50%;
+    background:
+      radial-gradient(closest-side at 30% 60%, rgba(163,36,58,.55), transparent),
+      radial-gradient(closest-side at 70% 40%, rgba(217,191,140,.35), transparent);
+    filter: blur(40px);
+    opacity: calc(.15 + var(--energie) * .85);
+    transform: scale(calc(.92 + var(--energie) * .12));
+  }
+  .speler-kop { display: flex; align-items: center; gap: 16px; text-align: left; }
+  .hoes {
+    flex: none; width: 64px; height: 64px; border-radius: 10px; position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle, rgba(0,0,0,.35) 1px, transparent 1.5px) 0 0/5px 5px,
+      linear-gradient(140deg, var(--bordeaux-licht), var(--bordeaux) 55%, #200509);
+    display: grid; place-items: center; box-shadow: 0 10px 24px -8px rgba(0,0,0,.8);
+  }
+  .hoes b { font-family: var(--display); font-weight: 400; font-size: 1.55rem; color: var(--goud-licht); letter-spacing: .04em; line-height: 1; }
+  .hoes::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255,255,255,.18), transparent 45%); }
+  .label { font-size: .6rem; font-weight: 600; letter-spacing: .26em; color: var(--bordeaux-licht); margin: 0 0 4px; }
+  .nummer { font-family: var(--display); font-weight: 400; font-size: 2rem; letter-spacing: .03em; line-height: 1; margin: 0; }
+  .artiest { font-size: .9rem; color: var(--goud); margin: 4px 0 0; font-weight: 500; }
+
+  .golf { display: block; width: 100%; height: 76px; margin: 24px 0 14px; }
+
+  input[type=range] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 24px; margin: 0;
+    background: transparent; cursor: pointer; --p: 0%; touch-action: none;
+  }
+  input[type=range]:focus { outline: none; }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 4px;
+    background: linear-gradient(90deg, var(--bordeaux-licht), var(--goud) var(--p), rgba(255,255,255,.12) var(--p));
+  }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(255,255,255,.12); }
+  input[type=range]::-moz-range-progress { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--bordeaux-licht), var(--goud)); }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; margin-top: -5px; border: 0;
+    background: var(--goud-licht); box-shadow: 0 0 0 5px rgba(217,191,140,.16), 0 0 14px rgba(243,226,189,.6);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 14px; height: 14px; border-radius: 50%; border: 0;
+    background: var(--goud-licht); box-shadow: 0 0 0 5px rgba(217,191,140,.16);
+  }
+  input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgba(217,191,140,.5); }
+
+  .tijden { display: flex; justify-content: space-between; margin-top: 4px; font-size: .72rem; color: var(--tekst-stil); font-variant-numeric: tabular-nums; }
+
+  .bediening { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 18px; }
+  .sprong {
+    width: 50px; height: 50px; border-radius: 50%; border: 0; background: none; cursor: pointer;
+    color: var(--tekst-zacht); display: grid; place-items: center; transition: color .2s, background .2s;
+  }
+  .sprong:hover { color: var(--tekst); background: rgba(255,255,255,.05); }
+  .sprong svg { width: 27px; height: 27px; }
+  .play {
+    position: relative; width: 86px; height: 86px; border-radius: 50%; border: 0; cursor: pointer;
+    background: linear-gradient(160deg, var(--goud-licht), var(--goud) 45%, var(--goud-donker));
+    color: #140f08; display: grid; place-items: center;
+    box-shadow: 0 14px 34px -10px rgba(217,191,140,.6), 0 0 calc(10px + var(--energie) * 40px) rgba(243,226,189, calc(.15 + var(--energie) * .45)), inset 0 1px 0 rgba(255,255,255,.55);
+    transition: transform .25s cubic-bezier(.2,.7,.2,1);
+  }
+  .play:active { transform: scale(.95); }
+  .play:focus-visible, .sprong:focus-visible, .knop-tekst:focus-visible { outline: 2px solid var(--goud-licht); outline-offset: 4px; }
+  .play svg { width: 30px; height: 30px; position: relative; z-index: 1; }
+  .play .i-pauze { display: none; }
+  .speelt .play .i-play { display: none; }
+  .speelt .play .i-pauze { display: block; }
+  .play::before, .play::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    border: 1px solid rgba(217,191,140,.55); animation: puls 2.8s cubic-bezier(.2,.6,.3,1) infinite;
+  }
+  .play::after { animation-delay: 1.4s; }
+  @keyframes puls { from { transform: scale(1); opacity: .9; } to { transform: scale(1.65); opacity: 0; } }
+
+  .voet { margin-top: 40px; font-size: .68rem; letter-spacing: .3em; color: var(--tekst-stil); }
+
+  .melding { color: var(--tekst-zacht); font-size: .95rem; margin-top: 40px; }
+
+  /* =========================================================
+     POST-CREDIT SCENE
+     ========================================================= */
+  .postcredit {
+    position: fixed; inset: 0; z-index: 45; background: #000; overflow-y: auto;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; transition: opacity 1.4s ease, visibility 1.4s;
+  }
+  .postcredit.open { opacity: 1; visibility: visible; }
+  .postcredit::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(60% 40% at 50% 45%, rgba(110,20,35,.35), transparent 70%),
+                radial-gradient(40% 30% at 50% 55%, rgba(217,191,140,.10), transparent 70%);
+  }
+  .pc-inhoud { position: relative; max-width: 460px; width: 100%; padding: 60px 24px; text-align: center; }
+  .pc-inhoud > * { opacity: 0; transform: translateY(10px); transition: opacity 1.4s ease, transform 1.4s cubic-bezier(.2,.7,.2,1); }
+  .postcredit.speel .pc-inhoud > * { opacity: 1; transform: none; }
+  .postcredit.speel .pc-inhoud > :nth-child(1) { transition-delay: 1.2s; }
+  .postcredit.speel .pc-inhoud > :nth-child(2) { transition-delay: 3.4s; }
+  .postcredit.speel .pc-inhoud > :nth-child(3) { transition-delay: 5.4s; }
+  .postcredit.speel .pc-inhoud > :nth-child(4) { transition-delay: 7.6s; }
+  .postcredit.speel .pc-inhoud > :nth-child(5) { transition-delay: 9.6s; }
+  .postcredit.speel .pc-inhoud > :nth-child(6) { transition-delay: 11s; }
+  .omt {
+    font-family: var(--display); font-size: clamp(2.8rem, 14vw, 4.6rem); letter-spacing: .06em; line-height: .9; margin: 0;
+    background: linear-gradient(180deg, #fff, var(--goud-licht) 50%, var(--goud));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 24px rgba(163,36,58,.55));
+  }
+  .pc-vraag { margin: 30px 0 0; font-family: var(--serif); font-style: italic; font-size: 1.5rem; color: var(--tekst-zacht); }
+  .pc-cadeau { margin: 26px 0 0; font-family: var(--serif); font-size: 1.6rem; line-height: 1.3; color: var(--tekst); }
+  .pc-trots { margin: 34px 0 0; font-family: var(--display); font-size: 2rem; letter-spacing: .05em; color: var(--goud-licht); line-height: 1.05; }
+  .pc-groet { margin: 36px 0 0; font-size: .95rem; color: var(--tekst-zacht); line-height: 1.7; }
+  .pc-groet strong { display: block; color: var(--tekst); font-weight: 600; font-size: 1.1rem; }
+  .pc-knoppen { margin-top: 48px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .knop-tekst {
+    border: 1px solid var(--lijn); background: none; color: var(--tekst-zacht); cursor: pointer;
+    font: 600 .72rem var(--sans); letter-spacing: .2em; padding: 12px 18px; border-radius: 999px;
+  }
+  .knop-tekst:hover { color: var(--tekst); border-color: rgba(217,191,140,.4); }
+
+  @media (min-width: 700px) {
+    main { padding-top: 80px; }
+    .speler { padding: 32px 30px 30px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .korrel { animation: none; }
+    .in, .klaar .in { animation: none; opacity: 1; transform: none; }
+    .klaar h1::after { animation: none; }
+    .play::before, .play::after { animation: none; opacity: 0; }
+    .mast, .speler::before { transition: none; }
+    .pc-inhoud > * { transform: none; transition: opacity .8s ease; }
+    .postcredit.speel .pc-inhoud > :nth-child(n) { transition-delay: 0s; }
+  }
+</style>
+</head>
+<body class="intro-loopt">
+
+<div class="decor" aria-hidden="true">
+  <div class="ambient"></div>
+  <div class="veld">
+    <svg viewBox="0 0 1050 680" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#f3efe7" stroke-width="3">
+      <defs><pattern id="maai" width="140" height="680" patternUnits="userSpaceOnUse"><rect width="70" height="680" fill="rgba(243,239,231,.18)"/></pattern></defs>
+      <rect width="1050" height="680" fill="url(#maai)" stroke="none"/>
+      <rect x="25" y="25" width="1000" height="630"/>
+      <line x1="525" y1="25" x2="525" y2="655"/>
+      <circle cx="525" cy="340" r="92"/>
+      <circle cx="525" cy="340" r="4" fill="#f3efe7"/>
+      <rect x="25" y="138" width="165" height="404"/><rect x="25" y="248" width="55" height="184"/>
+      <rect x="860" y="138" width="165" height="404"/><rect x="970" y="248" width="55" height="184"/>
+      <path d="M190 280 A92 92 0 0 1 190 400"/><path d="M860 280 A92 92 0 0 0 860 400"/>
+    </svg>
+  </div>
+  <div class="mast links"></div><div class="mast rechts"></div>
+  <div class="mast-bron links"></div><div class="mast-bron rechts"></div>
+  <div class="halftone"></div>
+  <div class="vignet"></div>
+</div>
+<canvas id="deeltjes" aria-hidden="true"></canvas>
+<div class="korrel" aria-hidden="true"></div>
+
+<!-- Openingstitels -->
+<div class="intro" id="intro" role="presentation">
+  <div class="panelen"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="straal"></div>
+  <div class="titels">
+    <p class="presents">PAPA &amp; MAMA PRESENTEREN</p>
+    <p class="naam">ZOË &amp; JESSE</p>
+  </div>
+  <p class="overslaan">TIK OM DOOR TE GAAN</p>
+</div>
+
+<main id="app">
+  <p class="boven in">KERST 2026<span class="punt">•</span>SPECIAL EDITION</p>
+  <h1 class="in d2" ><span>ZOË</span><span class="amp">&amp;</span><span>JESSE</span></h1>
+  <p class="slogan in d3">Every hero has a story.<span>This is yours.</span></p>
+  <p class="sub in d4">Dit jaar geen brief, maar iets met een beat.</p>
+
+  <section class="speler in d5" id="speler" aria-label="Muziekspeler">
+    <div class="speler-kop">
+      <div class="hoes" aria-hidden="true"><b>Z&amp;J</b></div>
+      <div>
+        <p class="label">NIEUWE RELEASE</p>
+        <h2 class="nummer" id="nummer">TROTS OP JULLIE</h2>
+        <p class="artiest" id="artiest">Papa &amp; Mama</p>
+      </div>
+    </div>
+
+    <canvas class="golf" id="golf" aria-hidden="true"></canvas>
+
+    <input type="range" id="positie" min="0" max="1000" value="0" step="1" aria-label="Positie in het nummer" aria-valuetext="0:00">
+    <div class="tijden"><span id="nu">0:00</span><span id="totaal">–:––</span></div>
+
+    <div class="bediening">
+      <button class="sprong" id="terug" aria-label="10 seconden terug">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><text x="12" y="15.5" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-family="Inter, sans-serif" font-weight="600">10</text></svg>
+      </button>
+      <button class="play" id="play" aria-label="Afspelen">
+        <svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        <svg class="i-pauze" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+      </button>
+      <button class="sprong" id="vooruit" aria-label="10 seconden vooruit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/><text x="12" y="15.5" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-family="Inter, sans-serif" font-weight="600">10</text></svg>
+      </button>
+    </div>
+  </section>
+
+  <p class="melding" id="melding" hidden></p>
+  <p class="voet in d5">BLIJF KIJKEN TOT HET EINDE</p>
+
+  <audio id="audio" preload="metadata"></audio>
+</main>
+
+<!-- Post-credit scene -->
+<section class="postcredit" id="postcredit" aria-live="polite" aria-hidden="true">
+  <div class="pc-inhoud">
+    <p class="omt">ONE MORE THING...</p>
+    <p class="pc-vraag">Dachten jullie dat dit alles was?</p>
+    <p class="pc-cadeau">Er liggen dit jaar nog wat extra cadeautjes onder de boom…</p>
+    <p class="pc-trots">We zijn ontzettend trots op jullie!</p>
+    <p class="pc-groet">Veel liefs,<strong>Papa &amp; Mama ❤️</strong></p>
+    <div class="pc-knoppen">
+      <button class="knop-tekst" id="opnieuw">NOG EEN KEER</button>
+      <button class="knop-tekst" id="sluit">SLUITEN</button>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  const audio = $('audio'), app = $('app'), playKnop = $('play'), positie = $('positie');
+  const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mmss = t => (isFinite(t) && t >= 0) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '–:––';
+
+  /* ---------- Intro ---------- */
+  const intro = $('intro');
+  let introKlaar = false;
+  function eindIntro() {
+    if (introKlaar) return; introKlaar = true;
+    intro.classList.add('weg');
+    document.body.classList.remove('intro-loopt');
+    app.classList.add('klaar');
+    setTimeout(() => intro.remove(), 1200);
+  }
+  if (rustig) { intro.remove(); introKlaar = true; document.body.classList.remove('intro-loopt'); app.classList.add('klaar'); }
+  else {
+    requestAnimationFrame(() => intro.classList.add('speel'));
+    intro.addEventListener('click', eindIntro);
+    setTimeout(eindIntro, 6200);
+  }
+
+  /* ---------- Nummer laden ---------- */
   const id = new URLSearchParams(location.search).get('n');
-  if (id) {
-    fetch('songs.json').then(r => r.json()).then(lijst => {
-      const nr = lijst.find(x => x.id === id);
-      if (!nr) { document.getElementById('tekst').textContent = 'Dit nummer bestaat niet (meer).'; return; }
-      document.title = nr.titel + ' – Kerst 2026';
-      document.getElementById('titel').textContent = nr.titel;
-      document.getElementById('tekst').textContent = nr.tekst || '';
-      const audio = document.getElementById('audio');
-      const knop = document.getElementById('speel');
-      audio.src = nr.bestand;
-      knop.hidden = false; audio.hidden = false;
-      knop.onclick = () => audio.paused ? audio.play() : audio.pause();
-      audio.onplay = () => knop.textContent = '❚❚';
-      audio.onpause = () => knop.textContent = '▶';
-      audio.play().catch(() => {}); // telefoons blokkeren vaak autoplay; dan via de knop
+  fetch('songs.json').then(r => r.json()).then(lijst => {
+    const nr = id ? lijst.find(x => x.id === id) : lijst[0];
+    if (!nr) {
+      $('speler').hidden = true;
+      $('melding').hidden = false;
+      $('melding').textContent = 'Dit nummer kunnen we niet vinden.';
+      return;
+    }
+    $('nummer').textContent = nr.titel.toUpperCase();
+    if (nr.artiest) $('artiest').textContent = nr.artiest;
+    audio.src = nr.bestand;
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: nr.titel, artist: nr.artiest || 'Papa & Mama', album: 'Kerst 2026 · Special Edition' });
+    }
+  });
+
+  /* ---------- Web Audio (waveform + lichteffecten) ---------- */
+  let ctx, analyser, data;
+  function startAnalyse() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    try {
+      // iPhone: anders blijft het stil als de stille modus aanstaat
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      const AC = window.AudioContext || window.webkitAudioContext;
+      ctx = new AC();
+      const bron = ctx.createMediaElementSource(audio);
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = .8;
+      bron.connect(analyser); analyser.connect(ctx.destination);
+      data = new Uint8Array(analyser.frequencyBinCount);
+    } catch (e) { analyser = null; }
+  }
+
+  /* ---------- Bediening ---------- */
+  function speel() { startAnalyse(); audio.play().catch(() => {}); }
+  playKnop.addEventListener('click', () => audio.paused ? speel() : audio.pause());
+  $('terug').addEventListener('click', () => { audio.currentTime = Math.max(0, audio.currentTime - 10); });
+  $('vooruit').addEventListener('click', () => { if (audio.duration) audio.currentTime = Math.min(audio.duration - .1, audio.currentTime + 10); });
+
+  audio.addEventListener('play', () => { app.classList.add('speelt'); playKnop.setAttribute('aria-label', 'Pauzeren'); });
+  audio.addEventListener('pause', () => { app.classList.remove('speelt'); playKnop.setAttribute('aria-label', 'Afspelen'); });
+  audio.addEventListener('loadedmetadata', () => { $('totaal').textContent = mmss(audio.duration); });
+
+  let slepen = false;
+  function toonPositie(t) {
+    const p = audio.duration ? t / audio.duration : 0;
+    $('nu').textContent = mmss(t);
+    positie.style.setProperty('--p', (p * 100) + '%');
+    positie.setAttribute('aria-valuetext', mmss(t));
+    if (!slepen) positie.value = Math.round(p * 1000);
+  }
+  audio.addEventListener('timeupdate', () => toonPositie(audio.currentTime));
+  positie.addEventListener('input', () => {
+    slepen = true;
+    if (!audio.duration) return;
+    positie.style.setProperty('--p', (positie.value / 10) + '%');
+    $('nu').textContent = mmss(positie.value / 1000 * audio.duration);
+  });
+  positie.addEventListener('change', () => {
+    if (audio.duration) audio.currentTime = positie.value / 1000 * audio.duration;
+    slepen = false;
+  });
+
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.setActionHandler('play', speel);
+    navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+    navigator.mediaSession.setActionHandler('seekbackward', () => $('terug').click());
+    navigator.mediaSession.setActionHandler('seekforward', () => $('vooruit').click());
+  }
+
+  /* ---------- Post-credit scene ---------- */
+  const pc = $('postcredit');
+  audio.addEventListener('ended', () => {
+    pc.setAttribute('aria-hidden', 'false');
+    pc.classList.add('open');
+    setTimeout(() => pc.classList.add('speel'), 50);
+    setTimeout(() => $('sluit').focus({ preventScroll: true }), rustig ? 100 : 11500);
+  });
+  function sluitPc() {
+    pc.classList.remove('open', 'speel');
+    pc.setAttribute('aria-hidden', 'true');
+  }
+  $('sluit').addEventListener('click', sluitPc);
+  $('opnieuw').addEventListener('click', () => { sluitPc(); audio.currentTime = 0; speel(); });
+
+  /* ---------- Waveform + energie ---------- */
+  const golf = $('golf'), g = golf.getContext('2d');
+  const BALKEN = 46;
+  const hoogtes = new Array(BALKEN).fill(0);
+  let energie = 0;
+  function maatGolf() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    golf.width = golf.clientWidth * dpr; golf.height = golf.clientHeight * dpr;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function tekenGolf(tijd) {
+    const w = golf.clientWidth, h = golf.clientHeight;
+    g.clearRect(0, 0, w, h);
+    const speelt = !audio.paused;
+    if (analyser && speelt) analyser.getByteFrequencyData(data);
+
+    // energie voor lichteffecten (vooral lage tonen = beat)
+    let doelEnergie = 0;
+    if (speelt && analyser) {
+      let som = 0; for (let i = 1; i < 12; i++) som += data[i];
+      doelEnergie = Math.min(1, Math.max(0, (som / 11 / 255 - .35) / .55));
+    } else if (speelt) {
+      doelEnergie = .35 + .25 * Math.sin(tijd / 230);
+    }
+    energie += (doelEnergie - energie) * (doelEnergie > energie ? .35 : .08);
+    if (!rustig) root.style.setProperty('--energie', energie.toFixed(3));
+
+    const stap = w / BALKEN, breed = Math.max(2, stap * .42);
+    const voortgang = audio.duration ? audio.currentTime / audio.duration : 0;
+    for (let i = 0; i < BALKEN; i++) {
+      const afstand = Math.abs(i - (BALKEN - 1) / 2) / ((BALKEN - 1) / 2);
+      let doel;
+      if (speelt && analyser) {
+        const bin = Math.floor(2 + afstand * (data.length * .55));
+        doel = (data[bin] / 255) ** 1.4;
+      } else if (speelt) {
+        doel = .25 + .45 * Math.abs(Math.sin(tijd / 260 + i * .7)) * (1 - afstand * .6);
+      } else {
+        doel = (.10 + .30 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * .53))) * (1 - afstand * .45);
+      }
+      hoogtes[i] += (doel - hoogtes[i]) * (rustig ? .5 : .22);
+      const bh = Math.max(3, hoogtes[i] * h * .92);
+      const x = i * stap + (stap - breed) / 2, y = (h - bh) / 2;
+      const gespeeld = (i + .5) / BALKEN <= voortgang;
+      g.fillStyle = gespeeld ? (i / BALKEN < voortgang * .35 ? 'rgba(201,70,88,.95)' : 'rgba(217,191,140,.95)') : 'rgba(243,239,231,.16)';
+      g.beginPath();
+      if (g.roundRect) g.roundRect(x, y, breed, bh, breed / 2); else g.rect(x, y, breed, bh);
+      g.fill();
+    }
+    requestAnimationFrame(tekenGolf);
+  }
+
+  /* ---------- Sneeuw en gouden lichtdeeltjes ---------- */
+  const c = $('deeltjes'), cx = c.getContext('2d');
+  let W, H, deeltjes = [];
+  function maak(n, soort) {
+    for (let i = 0; i < n; i++) deeltjes.push({
+      soort, x: Math.random() * W, y: Math.random() * H,
+      r: soort === 'sneeuw' ? .6 + Math.random() * 1.5 : .5 + Math.random() * 1.1,
+      vy: soort === 'sneeuw' ? .12 + Math.random() * .28 : -(.03 + Math.random() * .08),
+      vx: (Math.random() - .5) * .12,
+      fase: Math.random() * Math.PI * 2,
+      a: soort === 'sneeuw' ? .2 + Math.random() * .4 : .3 + Math.random() * .5
     });
   }
+  function maatDeeltjes() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    c.width = W * dpr; c.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    deeltjes = [];
+    const schaal = Math.min(1, (W * H) / (900 * 900));
+    maak(Math.round((rustig ? 16 : 50) * schaal + 12), 'sneeuw');
+    maak(Math.round((rustig ? 10 : 24) * schaal + 6), 'goud');
+  }
+  function tekenDeeltjes(t) {
+    cx.clearRect(0, 0, W, H);
+    const boost = 1 + energie * .8;
+    for (const d of deeltjes) {
+      if (!rustig) {
+        d.y += d.vy; d.x += d.vx + Math.sin(t / 3000 + d.fase) * .12;
+        if (d.y > H + 5) { d.y = -5; d.x = Math.random() * W; }
+        if (d.y < -5) { d.y = H + 5; d.x = Math.random() * W; }
+        if (d.x > W + 5) d.x = -5; else if (d.x < -5) d.x = W + 5;
+      }
+      if (d.soort === 'sneeuw') {
+        cx.fillStyle = `rgba(243,239,231,${d.a})`;
+        cx.beginPath(); cx.arc(d.x, d.y, d.r, 0, Math.PI * 2); cx.fill();
+      } else {
+        const flikker = rustig ? 1 : .55 + .45 * Math.sin(t / 900 + d.fase);
+        const r = d.r * 4 * boost;
+        const grad = cx.createRadialGradient(d.x, d.y, 0, d.x, d.y, r);
+        grad.addColorStop(0, `rgba(243,226,189,${Math.min(1, d.a * flikker * boost)})`);
+        grad.addColorStop(1, 'rgba(217,191,140,0)');
+        cx.fillStyle = grad;
+        cx.beginPath(); cx.arc(d.x, d.y, r, 0, Math.PI * 2); cx.fill();
+      }
+    }
+    if (!rustig) requestAnimationFrame(tekenDeeltjes);
+  }
+
+  let resizeTimer;
+  addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { maatGolf(); maatDeeltjes(); if (rustig) tekenDeeltjes(0); }, 120);
+  });
+  maatGolf(); maatDeeltjes();
+  requestAnimationFrame(tekenDeeltjes);
+  requestAnimationFrame(tekenGolf);
+})();
 </script>
 </body>
 </html>
